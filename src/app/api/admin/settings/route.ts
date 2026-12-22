@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
-import { readDb, writeDb } from '@/lib/db';
+import { getSettingsRecord, updateSettingsRecord } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +10,8 @@ export async function GET() {
     return NextResponse.json({ success: false, error: 'Unauthorized.' }, { status: 401 });
   }
 
-  const db = readDb();
-  return NextResponse.json({ success: true, settings: db.settings });
+  const settings = await getSettingsRecord();
+  return NextResponse.json({ success: true, settings });
 }
 
 export async function PUT(req: Request) {
@@ -22,22 +22,11 @@ export async function PUT(req: Request) {
 
   try {
     const newSettings = await req.json();
-    const db = readDb();
-
-    db.settings = {
-      ...db.settings,
-      ...newSettings,
-      // Enforce strict unchangeable values unless explicitly valid
-      business_name: 'THENDRAL DAY OUT',
-      parent_brand: 'by THENDRAL GROUPS',
-      price: 3000, // strictly fixed as requested
-    };
-
-    writeDb(db);
+    const settings = await updateSettingsRecord(newSettings);
 
     return NextResponse.json({
       success: true,
-      settings: db.settings,
+      settings,
       message: 'Settings updated successfully.',
     });
   } catch (error) {

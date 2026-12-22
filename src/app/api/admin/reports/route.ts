@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const format = searchParams.get('format');
 
-  const db = readDb();
+  const db = await readDb();
   const bookings = db.bookings;
   const customers = db.customers;
 

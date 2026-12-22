@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDb, verifyPassword } from '@/lib/db';
+import { findUserByLogin, verifyPassword } from '@/lib/db';
 import { setAdminSessionCookie } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -33,11 +33,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const db = readDb();
-    const cleanUser = String(username).trim().toLowerCase();
-    const user = db.users.find(
-      (u) => u.username.toLowerCase() === cleanUser || u.email.toLowerCase() === cleanUser
-    );
+    const user = await findUserByLogin(String(username));
 
     if (!user || !verifyPassword(password, user.password_hash)) {
       // Record failed attempt

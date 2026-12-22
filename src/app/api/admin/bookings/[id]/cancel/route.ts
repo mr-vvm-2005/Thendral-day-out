@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
-import { readDb, writeDb } from '@/lib/db';
+import { cancelBookingById } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,28 +15,11 @@ export async function POST(
 
   try {
     const { id } = await params;
-    const db = readDb();
-    const booking = db.bookings.find((b) => b.id === id || b.booking_id === id);
+    const booking = await cancelBookingById(id);
 
     if (!booking) {
       return NextResponse.json({ success: false, error: 'Booking not found.' }, { status: 404 });
     }
-
-    // Update status to Cancelled (persisted, not deleted)
-    const prevStatus = booking.booking_status;
-    booking.booking_status = 'CANCELLED';
-    booking.updated_at = new Date().toISOString();
-
-    // Deduct from customer spend if was paid and confirmed
-    if (prevStatus === 'CONFIRMED' && booking.payment_status === 'PAID') {
-      const customer = db.customers.find((c) => c.id === booking.customer_id);
-      if (customer) {
-        customer.total_spent = Math.max(0, customer.total_spent - booking.amount);
-        customer.updated_at = new Date().toISOString();
-      }
-    }
-
-    writeDb(db);
 
     return NextResponse.json({
       success: true,

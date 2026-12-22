@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import QRCode from 'qrcode';
-import { readDb } from '@/lib/db';
+import { findBookingByIdOrCode, getSettingsRecord } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,10 +13,10 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, error: 'Booking ID is required.' }, { status: 400 });
     }
 
-    const db = readDb();
-    const booking = db.bookings.find(
-      (b) => b.booking_id.toLowerCase() === bookingId.trim().toLowerCase()
-    );
+    const [booking, settings] = await Promise.all([
+      findBookingByIdOrCode(bookingId),
+      getSettingsRecord(),
+    ]);
 
     if (!booking) {
       return NextResponse.json({ success: false, error: 'Booking not found.' }, { status: 404 });
@@ -52,13 +52,13 @@ export async function GET(req: Request) {
         notes: booking.notes,
         created_at: booking.created_at,
         venue: {
-          business_name: db.settings.business_name,
-          parent_brand: db.settings.parent_brand,
-          tagline: db.settings.tagline,
-          location: db.settings.location,
-          phone: db.settings.phone,
-          check_in_time: db.settings.check_in_time,
-          check_out_time: db.settings.check_out_time,
+          business_name: settings.business_name,
+          parent_brand: settings.parent_brand,
+          tagline: settings.tagline,
+          location: settings.location,
+          phone: settings.phone,
+          check_in_time: settings.check_in_time,
+          check_out_time: settings.check_out_time,
         },
         facilities: [
           'Swimming Pools (Adults & Kids)',

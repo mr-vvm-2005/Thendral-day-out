@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
-import { readDb, writeDb } from '@/lib/db';
+import { deleteBookingById } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,28 +15,11 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    const db = readDb();
-    const bookingIndex = db.bookings.findIndex((b) => b.id === id || b.booking_id === id);
+    const deletedBooking = await deleteBookingById(id);
 
-    if (bookingIndex === -1) {
+    if (!deletedBooking) {
       return NextResponse.json({ success: false, error: 'Booking not found.' }, { status: 404 });
     }
-
-    const [deletedBooking] = db.bookings.splice(bookingIndex, 1);
-
-    // Adjust customer stats if customer exists
-    if (deletedBooking.customer_id) {
-      const customer = db.customers.find((c) => c.id === deletedBooking.customer_id);
-      if (customer) {
-        customer.total_bookings = Math.max(0, (customer.total_bookings || 1) - 1);
-        if (deletedBooking.booking_status === 'CONFIRMED' && deletedBooking.payment_status === 'PAID') {
-          customer.total_spent = Math.max(0, (customer.total_spent || deletedBooking.amount) - deletedBooking.amount);
-        }
-        customer.updated_at = new Date().toISOString();
-      }
-    }
-
-    writeDb(db);
 
     return NextResponse.json({
       success: true,
@@ -55,4 +38,3 @@ export async function POST(
 ) {
   return DELETE(req, props);
 }
-

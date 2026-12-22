@@ -10,15 +10,15 @@ export async function GET() {
     return NextResponse.json({ success: false, error: 'Unauthorized.' }, { status: 401 });
   }
 
-  const db = readDb();
-  
+  const db = await readDb();
+
   // Attach full booking history to each customer
   const enrichedCustomers = db.customers.map((c) => {
     const customerBookings = db.bookings.filter((b) => b.customer_id === c.id);
     const confirmedCount = customerBookings.filter((b) => b.booking_status === 'CONFIRMED').length;
     const cancelledCount = customerBookings.filter((b) => b.booking_status === 'CANCELLED').length;
     const pendingCount = customerBookings.filter((b) => b.booking_status === 'PENDING').length;
-    
+
     // Revenue from paid confirmed bookings only
     const confirmedAmount = customerBookings
       .filter((b) => b.booking_status === 'CONFIRMED' && b.payment_status === 'PAID')

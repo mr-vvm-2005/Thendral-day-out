@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
-import { readDb } from './db';
+import { findUserById } from './db';
 
 const SESSION_SECRET = process.env.SESSION_SECRET || 'thendral-day-out-super-secret-key-panpoli-2026';
 const COOKIE_NAME = 'tdo_admin_token';
@@ -44,8 +44,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   if (!session) return null;
 
   // Verify user still exists in DB
-  const db = readDb();
-  const user = db.users.find((u) => u.id === session.userId);
+  const user = await findUserById(session.userId);
   if (!user) return null;
 
   return session;

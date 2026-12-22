@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import crypto from 'crypto';
 import { getAdminSession } from '@/lib/auth';
-import { readDb, writeDb, generateBookingId, isDateAvailable } from '@/lib/db';
+import { readDb, createBookingRecord } from '@/lib/db';
+import { PaymentMethod, PaymentStatus } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,8 +15,10 @@ export async function GET(req: Request) {
   const status = searchParams.get('status');
   const search = searchParams.get('search');
 
-  const db = readDb();
-  let bookings = [...db.bookings].sort((a, b) => new Date(b.booking_date).getTime() - new Date(a.booking_date).getTime());
+  const db = await readDb();
+  let bookings = [...db.bookings].sort(
+    (a, b) => new Date(b.booking_date).getTime() - new Date(a.booking_date).getTime()
+  );
 
   if (status && status !== 'ALL') {
     bookings = bookings.filter((b) => b.booking_status === status);
@@ -71,8 +73,20 @@ export async function POST(req: Request) {
       );
     }
 
-    // Backend race condition check: is date already confirmed?
-    if (!isDateAvailable(booking_date)) {
+    const result = await createBookingRecord({
+      customer_name: String(customer_name),
+      customer_phone: cleanPhone,
+      booking_date: String(booking_date),
+      booking_type: String(booking_type),
+      amount: Number(amount),
+      payment_status: payment_status as PaymentStatus,
+      payment_method: payment_method as PaymentMethod,
+      payment_reference: payment_reference || 'Admin Entry - UPI',
+      booking_status: 'CONFIRMED',
+      notes: notes ? String(notes).trim() : '',
+    });
+
+    if (result.status === 'conflict') {
       return NextResponse.json(
         {
           success: false,
@@ -82,60 +96,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const db = readDb();
-
-    // Find or create customer
-    let customer = db.customers.find((c) => c.phone === cleanPhone);
-    if (!customer) {
-      customer = {
-        id: `cust_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-        name: customer_name.trim(),
-        phone: cleanPhone,
-        total_bookings: 1,
-        total_spent: payment_status === 'PAID' ? Number(amount) : 0,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      db.customers.push(customer);
-    } else {
-      customer.name = customer_name.trim();
-      customer.total_bookings += 1;
-      if (payment_status === 'PAID') {
-        customer.total_spent += Number(amount);
-      }
-      customer.updated_at = new Date().toISOString();
-    }
-
-    // Generate safe backend Booking ID
-    const bookingId = generateBookingId(booking_date, db.bookings);
-    const secureToken = crypto.randomBytes(24).toString('hex');
-
-    const newBooking = {
-      id: `bk_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      booking_id: bookingId,
-      customer_id: customer.id,
-      customer_name: customer.name,
-      customer_phone: customer.phone,
-      booking_date,
-      booking_type,
-      amount: Number(amount),
-      payment_status: payment_status as any,
-      payment_method: payment_method as any,
-      payment_reference: payment_reference || 'Admin Entry - UPI',
-      booking_status: 'CONFIRMED' as const,
-      notes: notes ? String(notes).trim() : '',
-      secure_token: secureToken,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-
-    db.bookings.push(newBooking);
-    writeDb(db);
-
     return NextResponse.json({
       success: true,
-      booking: newBooking,
-      message: `Booking ${newBooking.booking_id} created and confirmed successfully!`,
+      booking: result.booking,
+      message: `Booking ${result.booking.booking_id} created and confirmed successfully!`,
     });
   } catch (error) {
     console.error('Error creating admin booking:', error);

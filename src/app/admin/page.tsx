@@ -332,13 +332,22 @@ export default function AdminPage() {
     if (selectedBookingIds.length === 0) return;
     try {
       setDeleting(true);
+      const failedIds: string[] = [];
       for (const id of selectedBookingIds) {
-        await fetch(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+        const res = await fetch(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          failedIds.push(id);
+        }
       }
       setIsDeletingMultiple(false);
-      setSelectedBookingIds([]);
+      setSelectedBookingIds(failedIds);
       await loadData();
-      alert('Selected bookings deleted successfully.');
+      if (failedIds.length > 0) {
+        alert(`Deleted ${selectedBookingIds.length - failedIds.length} booking(s), but ${failedIds.length} failed to delete.`);
+      } else {
+        alert('Selected bookings deleted successfully.');
+      }
     } catch {
       alert('Error deleting selected bookings.');
     } finally {

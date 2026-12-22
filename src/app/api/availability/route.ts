@@ -5,8 +5,8 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const db = readDb();
-    
+    const db = await readDb();
+
     // Extract only the dates for confirmed and pending bookings.
     // Crucial: NEVER leak customer names, phone numbers, booking IDs, or amounts in public availability
     const bookedDates = db.bookings
