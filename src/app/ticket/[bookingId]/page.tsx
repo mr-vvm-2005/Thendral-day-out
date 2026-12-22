@@ -118,11 +118,30 @@ export default function TicketPage() {
     );
   }
 
-  const phoneNum = ticketData.venue?.phone || '8778038383';
+  const rawPhone = String(ticketData.venue?.phone || '8778038383').trim();
+  const secondaryPhone = '7598611585';
+  const phoneDisplay = rawPhone.includes(secondaryPhone) ? rawPhone : `${rawPhone} / ${secondaryPhone}`;
+  const phoneList = phoneDisplay
+    .split(/[/,|]+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const formatTicketDate = (dateStr: string) => {
+    try {
+      const d = new Date(`${dateStr}T00:00:00`);
+      return d.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return dateStr;
+    }
+  };
 
   return (
     <div className="ticket-page-root" style={{ backgroundColor: '#f8fafc', minHeight: '100vh', padding: '32px 14px' }}>
-      <div style={{ maxWidth: '880px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '940px', margin: '0 auto' }}>
         {/* Navigation & Action Bar */}
         <div className="no-print" style={{
           display: 'flex',
@@ -176,89 +195,96 @@ export default function TicketPage() {
           </div>
         </div>
 
-        {/* NEAT COMPACT EVENT PASS TICKET (Deep Navy & Emerald Theme) */}
+        {/* OFFICIAL EVENT PASS TICKET */}
         <div className="ticket-frame">
+          <div className="ticket-notch-cut notch-top-outer" aria-hidden="true" />
+          <div className="ticket-notch-cut notch-bottom-outer" aria-hidden="true" />
           <div className="ticket-body">
-            {/* Left Waterfall Cascade Photo */}
+            {/* Left Branded Splash Panel */}
             <div className="ticket-photo-col">
-              <div style={{ position: 'relative', width: '100%', height: '100%', minHeight: '180px' }}>
+              <div className="ticket-splash-wrap">
                 <Image
-                  src="/images/falls-feature.jpg"
-                  alt="Thendral Day Out Waterfall Cascade & Pool"
+                  src="/images/ticket-splash-bg.jpg"
+                  alt="Fresh tropical sky and water splash"
                   fill
-                  style={{ objectFit: 'cover' }}
+                  style={{ objectFit: 'cover', objectPosition: 'center' }}
                   priority
                 />
+                <div className="ticket-logo-glow" aria-hidden="true" />
+                <div className="ticket-splash-logo">
+                  <Image
+                    src="/images/ticket-logo.png"
+                    alt="Thendral Day Out by Thendral Groups"
+                    width={260}
+                    height={240}
+                    style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
+                    priority
+                  />
+                </div>
                 <div className="ticket-photo-badge">
-                  <span>WATERFALL &amp; POOL VENUE</span>
+                  <span>SWIM &bull; PLAY &bull; CELEBRATE</span>
+                  <span>MAKE MEMORIES</span>
                 </div>
               </div>
             </div>
 
             {/* Center Content Section */}
             <div className="ticket-center-col">
-              {/* Brand Row with exact vertical alignment */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-                <div style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '10px',
-                  backgroundColor: '#ffffff',
-                  border: '1.5px solid #bae6fd',
-                  boxShadow: '0 2px 6px rgba(7, 43, 74, 0.08)',
-                  padding: '3px',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}>
-                  <Image src="/images/logo.png" alt="Logo" width={32} height={32} style={{ objectFit: 'contain' }} />
+              {/* Brand Row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                <div style={{ width: '42px', height: '39px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Image
+                    src="/images/ticket-logo.png"
+                    alt="Thendral Day Out Logo"
+                    width={42}
+                    height={39}
+                    style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
+                  />
                 </div>
                 <div>
-                  <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.08rem', fontWeight: 800, color: '#072b4a', lineHeight: 1.15 }}>
-                    THENDRAL <span style={{ color: '#0284c7' }}>DAY OUT</span>
+                  <div style={{ fontFamily: 'Outfit, Plus Jakarta Sans, sans-serif', fontSize: '1.22rem', fontWeight: 800, color: '#072b4a', lineHeight: 1.1 }}>
+                    THENDRAL DAY OUT
                   </div>
-                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    by Thendral Groups • Panpoli
+                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.03em', marginTop: '2px' }}>
+                    BY THENDRAL GROUPS &bull; PANPOLI
                   </div>
                 </div>
               </div>
 
               {/* Kicker */}
-              <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#0284c7', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>
+              <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#0284c7', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
                 EXCLUSIVE FULL-DAY PRIVATE PASS
               </div>
 
-              {/* Refined Headline with Reduced Font Size (Clean & balanced) */}
+              {/* Headline */}
               <h1 style={{
-                fontFamily: 'Outfit, Fredoka, sans-serif',
-                fontSize: 'clamp(1.15rem, 2.5vw, 1.35rem)',
+                fontFamily: 'Outfit, Plus Jakarta Sans, sans-serif',
+                fontSize: 'clamp(1.25rem, 2.7vw, 1.52rem)',
                 fontWeight: 800,
                 color: '#072b4a',
-                lineHeight: 1.25,
-                marginBottom: '12px',
+                lineHeight: 1.2,
+                marginBottom: '18px',
               }}>
                 Swim, Splash &amp; Celebrate.<br />
-                <span style={{ color: '#072b4a' }}>Your entire private place.</span>
+                <span>Your entire private place.</span>
               </h1>
 
-              {/* Guest & Timing Details Grid */}
+              {/* Guest & Timing Details Grid (Clean white surface) */}
               <div className="ticket-details-grid">
-                <div>
-                  <span className="detail-label">GUEST</span>
-                  <div className="detail-value">{ticketData.customer_name}</div>
+                <div className="detail-inline">
+                  <span className="detail-label">GUEST:</span>
+                  <span className="detail-value">{String(ticketData.customer_name || '').toUpperCase()}</span>
                 </div>
-                <div>
-                  <span className="detail-label">DATE</span>
-                  <div className="detail-value" style={{ color: '#0284c7' }}>{ticketData.booking_date}</div>
+                <div className="detail-inline">
+                  <span className="detail-label">DATE:</span>
+                  <span className="detail-value">{formatTicketDate(ticketData.booking_date)}</span>
                 </div>
-                <div>
-                  <span className="detail-label">TIMING</span>
-                  <div className="detail-value">9:00 AM – 6:00 PM</div>
+                <div className="detail-inline">
+                  <span className="detail-label">TIME:</span>
+                  <span className="detail-value">09:00 AM – 06:00 PM</span>
                 </div>
-                <div>
-                  <span className="detail-label">PASS</span>
+                <div className="detail-inline">
+                  <span className="detail-label">PASS:</span>
                   {(() => {
                     const paid =
                       ticketData.paid_amount !== undefined
@@ -269,22 +295,22 @@ export default function TicketPage() {
                     const bal = Math.max(0, Number(ticketData.amount) - paid);
                     if (paid >= Number(ticketData.amount) && Number(ticketData.amount) > 0) {
                       return (
-                        <div className="detail-value" style={{ color: '#059669' }}>
-                          ₹{paid.toLocaleString()} Paid
-                        </div>
+                        <span className="detail-value" style={{ color: '#059669' }}>
+                          ₹{paid.toLocaleString('en-IN')} Paid
+                        </span>
                       );
                     }
                     if (paid > 0) {
                       return (
-                        <div className="detail-value" style={{ color: '#d97706' }}>
-                          ₹{paid.toLocaleString()} Paid • Bal ₹{bal.toLocaleString()}
-                        </div>
+                        <span className="detail-value" style={{ color: '#d97706' }}>
+                          ₹{paid.toLocaleString('en-IN')} Paid • Bal ₹{bal.toLocaleString('en-IN')}
+                        </span>
                       );
                     }
                     return (
-                      <div className="detail-value" style={{ color: '#d97706' }}>
-                        ₹{Number(ticketData.amount).toLocaleString()} Due
-                      </div>
+                      <span className="detail-value" style={{ color: '#d97706' }}>
+                        ₹{Number(ticketData.amount).toLocaleString('en-IN')} Due
+                      </span>
                     );
                   })()}
                 </div>
@@ -299,19 +325,28 @@ export default function TicketPage() {
                 <span className="ticket-pill">Garden</span>
               </div>
 
-              {/* Emerald Action Pill with Phone Number */}
-              <div style={{ marginTop: '12px' }}>
+              {/* Emerald Action Pill with Phone Icon & Number */}
+              <div style={{ marginTop: '14px' }}>
                 <span className="ticket-action-pill">
-                  thendraldayout.com • 📞 {phoneNum}
+                  <span>thendraldayout.com &bull;</span>
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="#fb4b6a"
+                    aria-hidden="true"
+                    style={{ display: 'inline-block', flexShrink: 0 }}
+                  >
+                    <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+                  </svg>
+                  <span>{phoneDisplay}</span>
                 </span>
               </div>
             </div>
 
-            {/* Perforation Separator with Notch Cutouts */}
+            {/* Perforation Separator */}
             <div className="ticket-perforation-divider">
-              <div className="ticket-notch notch-top" />
               <div className="ticket-dashed-line" />
-              <div className="ticket-notch notch-bottom" />
             </div>
 
             {/* Right Stub Section */}
@@ -326,8 +361,8 @@ export default function TicketPage() {
                   <Image
                     src={ticketData.qr_code}
                     alt="Ticket QR Code"
-                    width={116}
-                    height={116}
+                    width={120}
+                    height={120}
                     style={{ display: 'block' }}
                   />
                 </div>
@@ -383,8 +418,8 @@ export default function TicketPage() {
               </div>
 
               {/* Helpline at stub footer */}
-              <div style={{ fontSize: '0.65rem', fontWeight: 700, color: '#059669', marginTop: '4px' }}>
-                HELPDESK: {phoneNum}
+              <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#059669', marginTop: '4px', lineHeight: 1.3 }}>
+                HELPDESK: {phoneDisplay}
               </div>
             </div>
           </div>
@@ -421,13 +456,18 @@ export default function TicketPage() {
               <span>Get Directions</span>
             </a>
 
-            <a
-              href={`tel:${phoneNum}`}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#059669', fontWeight: 800, textDecoration: 'none' }}
-            >
-              <Phone size={16} />
-              <span>{phoneNum}</span>
-            </a>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+              {phoneList.map((num) => (
+                <a
+                  key={num}
+                  href={`tel:${num.replace(/\D/g, '')}`}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#059669', fontWeight: 800, textDecoration: 'none' }}
+                >
+                  <Phone size={15} />
+                  <span>{num}</span>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -435,26 +475,78 @@ export default function TicketPage() {
       {/* TICKET STYLING */}
       <style jsx>{`
         .ticket-frame {
+          position: relative;
           background-color: #072b4a;
           border-radius: 24px;
-          padding: 8px;
-          box-shadow: 0 16px 36px -10px rgba(7, 43, 74, 0.3), 0 8px 16px rgba(0, 0, 0, 0.06);
-          max-width: 880px;
+          padding: 7px;
+          box-shadow: 0 16px 36px -10px rgba(7, 43, 74, 0.25), 0 6px 16px rgba(0, 0, 0, 0.06);
+          max-width: 940px;
           margin: 0 auto;
+        }
+
+        /* Semicircle notches cutting cleanly through the navy outer border */
+        .ticket-notch-cut {
+          position: absolute;
+          right: 229px; /* aligned with stubX + half divider */
+          width: 18px;
+          height: 10px;
+          background-color: #f8fafc;
+          z-index: 5;
+          pointer-events: none;
+        }
+
+        .notch-top-outer {
+          top: -1px;
+          border-bottom-left-radius: 18px;
+          border-bottom-right-radius: 18px;
+        }
+
+        .notch-bottom-outer {
+          bottom: -1px;
+          border-top-left-radius: 18px;
+          border-top-right-radius: 18px;
         }
 
         .ticket-body {
           background-color: #ffffff;
-          border-radius: 18px;
+          border-radius: 17px;
           display: flex;
           position: relative;
           overflow: hidden;
         }
 
         .ticket-photo-col {
-          width: 240px;
+          width: 242px;
           flex-shrink: 0;
           position: relative;
+        }
+
+        .ticket-splash-wrap {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          min-height: 365px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+        }
+
+        .ticket-logo-glow {
+          position: absolute;
+          inset: 14% 6% 24% 6%;
+          background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.2) 60%, rgba(255, 255, 255, 0) 100%);
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .ticket-splash-logo {
+          position: relative;
+          z-index: 2;
+          width: 86%;
+          margin-top: -14px;
+          margin-bottom: 36px;
         }
 
         .ticket-photo-badge {
@@ -462,44 +554,57 @@ export default function TicketPage() {
           bottom: 12px;
           left: 12px;
           right: 12px;
-          background: rgba(0, 0, 0, 0.65);
+          z-index: 3;
+          background: rgba(5, 58, 92, 0.86);
           backdrop-filter: blur(4px);
-          color: #86efac;
-          font-size: 0.68rem;
-          font-weight: 800;
-          letter-spacing: 0.05em;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          color: #ffffff;
+          font-size: 0.65rem;
+          font-weight: 700;
+          letter-spacing: 0.08em;
           text-align: center;
-          padding: 4px 8px;
-          border-radius: 6px;
+          padding: 8px 10px;
+          border-radius: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          line-height: 1.25;
         }
 
         .ticket-center-col {
           flex: 1 1 auto;
-          padding: 20px 24px;
+          padding: 24px 22px 24px 26px;
           min-width: 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
         }
 
         .ticket-details-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 8px 14px;
-          margin-bottom: 10px;
-          background-color: #f8fafc;
-          padding: 10px 14px;
-          border-radius: 12px;
-          border: 1px solid #e2e8f0;
+          gap: 8px 12px;
+          margin-bottom: 18px;
+        }
+
+        .detail-inline {
+          display: flex;
+          align-items: baseline;
+          gap: 5px;
+          min-width: 0;
+          flex-wrap: nowrap;
         }
 
         .detail-label {
-          font-size: 0.65rem;
+          font-size: 0.72rem;
           font-weight: 700;
           color: #64748b;
           text-transform: uppercase;
-          display: block;
+          flex-shrink: 0;
         }
 
         .detail-value {
-          font-size: 0.88rem;
+          font-size: 0.74rem;
           font-weight: 800;
           color: #072b4a;
           white-space: nowrap;
@@ -514,72 +619,55 @@ export default function TicketPage() {
         }
 
         .ticket-pill {
-          background-color: #f0f9ff;
-          border: 1px solid #bae6fd;
-          color: #0369a1;
-          font-size: 0.72rem;
+          background-color: #eef7ff;
+          border: 1px solid #cde5f8;
+          color: #0c6aa8;
+          font-size: 0.69rem;
           font-weight: 700;
-          padding: 3px 9px;
-          border-radius: 8px;
+          padding: 4px 10px;
+          border-radius: 999px;
         }
 
         .ticket-action-pill {
-          display: inline-block;
-          background-color: #059669;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background-color: #06845b;
           color: #ffffff;
-          font-size: 0.78rem;
-          font-weight: 800;
-          padding: 5px 14px;
-          border-radius: 100px;
-          letter-spacing: 0.02em;
+          font-size: 0.84rem;
+          font-weight: 700;
+          padding: 8px 18px;
+          border-radius: 999px;
+          letter-spacing: 0.01em;
         }
 
-        /* Perforation with semi-circle cutouts */
+        /* Perforation separator */
         .ticket-perforation-divider {
-          width: 32px;
+          width: 14px;
           position: relative;
           display: flex;
           flex-direction: column;
           align-items: center;
-          justify-content: space-between;
+          justify-content: center;
           flex-shrink: 0;
-        }
-
-        .ticket-notch {
-          width: 24px;
-          height: 12px;
-          background-color: #f8fafc;
-        }
-
-        .notch-top {
-          border-bottom-left-radius: 24px;
-          border-bottom-right-radius: 24px;
-          box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
-        }
-
-        .notch-bottom {
-          border-top-left-radius: 24px;
-          border-top-right-radius: 24px;
-          box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.08);
         }
 
         .ticket-dashed-line {
           width: 0;
-          height: 100%;
+          height: calc(100% - 26px);
           border-left: 2px dashed #cbd5e1;
-          margin: 6px 0;
         }
 
         .ticket-stub-col {
-          width: 200px;
+          width: 224px;
           flex-shrink: 0;
-          padding: 18px 16px;
+          padding: 22px 16px;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: space-between;
           text-align: center;
-          background-color: #fafaf9;
+          background-color: #ffffff;
         }
 
         .stub-header {
@@ -587,51 +675,52 @@ export default function TicketPage() {
           flex-direction: column;
           align-items: center;
           margin-bottom: 6px;
+          gap: 2px;
         }
 
         .stub-label {
           font-size: 0.68rem;
           font-weight: 700;
           color: #64748b;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.06em;
           text-transform: uppercase;
         }
 
         .stub-number {
           font-family: monospace;
-          font-size: 0.95rem;
+          font-size: 0.98rem;
           font-weight: 800;
           color: #072b4a;
         }
 
         .stub-qr-container {
           background-color: #ffffff;
-          padding: 6px;
-          border-radius: 10px;
-          border: 1.5px solid #bae6fd;
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+          padding: 7px;
+          border-radius: 12px;
+          border: 1.5px solid #cfe5f7;
+          box-shadow: 0 2px 8px rgba(7, 43, 74, 0.06);
         }
 
         .stub-scan-caption {
-          font-size: 0.62rem;
+          font-size: 0.64rem;
           font-weight: 700;
           color: #0284c7;
-          letter-spacing: 0.04em;
+          letter-spacing: 0.03em;
           text-transform: uppercase;
-          margin-top: 4px;
+          margin-top: 6px;
         }
 
         .stub-barcode-wrap {
           width: 100%;
-          margin-top: 4px;
+          margin-top: 6px;
           display: flex;
           flex-direction: column;
           align-items: center;
         }
 
         .barcode-svg {
-          width: 140px;
-          height: 22px;
+          width: 148px;
+          height: 24px;
           display: block;
         }
 
@@ -639,61 +728,62 @@ export default function TicketPage() {
           font-family: monospace;
           font-size: 0.62rem;
           color: #94a3b8;
-          margin-top: 2px;
+          margin-top: 3px;
           letter-spacing: 0.05em;
         }
 
         /* Mobile Responsive View */
-        @media (max-width: 767px) {
+        @media (max-width: 820px) {
+          .ticket-notch-cut {
+            display: none;
+          }
+
           .ticket-body {
             flex-direction: column;
           }
 
           .ticket-photo-col {
             width: 100%;
-            height: 140px;
+          }
+
+          .ticket-splash-wrap {
+            min-height: 260px;
+          }
+
+          .ticket-splash-logo {
+            width: 195px;
+            margin-top: -10px;
+            margin-bottom: 42px;
           }
 
           .ticket-center-col {
-            padding: 16px;
+            padding: 18px 16px;
+          }
+
+          .ticket-details-grid {
+            grid-template-columns: 1fr;
+            gap: 6px;
           }
 
           .ticket-perforation-divider {
             width: 100%;
-            height: 28px;
+            height: 16px;
             flex-direction: row;
             align-items: center;
-            justify-content: space-between;
-          }
-
-          .ticket-notch {
-            width: 14px;
-            height: 28px;
-          }
-
-          .notch-top {
-            border-top-right-radius: 28px;
-            border-bottom-right-radius: 28px;
-            border-bottom-left-radius: 0;
-          }
-
-          .notch-bottom {
-            border-top-left-radius: 28px;
-            border-bottom-left-radius: 28px;
-            border-top-right-radius: 0;
+            justify-content: center;
           }
 
           .ticket-dashed-line {
-            width: 100%;
+            width: calc(100% - 24px);
             height: 0;
             border-left: none;
             border-top: 2px dashed #cbd5e1;
-            margin: 0 8px;
           }
 
           .ticket-stub-col {
             width: 100%;
-            padding: 18px 16px;
+            padding: 20px 16px;
+            gap: 8px;
           }
         }
 
@@ -707,8 +797,12 @@ export default function TicketPage() {
           }
           .ticket-frame {
             box-shadow: none !important;
-            border: 2px solid #072b4a !important;
             max-width: 100% !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          .ticket-notch-cut {
+            background-color: #ffffff !important;
           }
         }
       `}</style>

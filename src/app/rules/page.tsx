@@ -151,10 +151,16 @@ export default function RulesPage() {
                   Contact our venue manager directly anytime.
                 </div>
               </div>
-              <a href="tel:8778038383" className="btn btn-primary btn-sm">
-                <Phone size={16} />
-                <span>Call 8778038383</span>
-              </a>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <a href="tel:8778038383" className="btn btn-primary btn-sm">
+                  <Phone size={16} />
+                  <span>Call 8778038383</span>
+                </a>
+                <a href="tel:7598611585" className="btn btn-outline btn-sm">
+                  <Phone size={16} />
+                  <span>Call 7598611585</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>

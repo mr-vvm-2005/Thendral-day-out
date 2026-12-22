@@ -104,18 +104,34 @@ export default function LocationSection() {
                   }}>
                     Direct Phone Contact
                   </h3>
-                  <a
-                    href="tel:8778038383"
-                    style={{
-                      fontFamily: 'Fredoka, sans-serif',
-                      fontSize: '1.5rem',
-                      fontWeight: 800,
-                      color: 'var(--accent-green)',
-                      letterSpacing: '0.02em',
-                    }}
-                  >
-                    8778038383
-                  </a>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    <a
+                      href="tel:8778038383"
+                      style={{
+                        fontFamily: 'Fredoka, sans-serif',
+                        fontSize: '1.42rem',
+                        fontWeight: 800,
+                        color: 'var(--accent-green)',
+                        letterSpacing: '0.02em',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      8778038383
+                    </a>
+                    <a
+                      href="tel:7598611585"
+                      style={{
+                        fontFamily: 'Fredoka, sans-serif',
+                        fontSize: '1.42rem',
+                        fontWeight: 800,
+                        color: 'var(--accent-green)',
+                        letterSpacing: '0.02em',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      7598611585
+                    </a>
+                  </div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                     Call or WhatsApp our team anytime
                   </div>
@@ -171,10 +187,19 @@ export default function LocationSection() {
                 <a
                   href="tel:8778038383"
                   className="btn btn-secondary"
-                  style={{ flex: '1 1 180px', minWidth: '140px' }}
+                  style={{ flex: '1 1 160px', minWidth: '140px' }}
                 >
                   <Phone size={18} />
                   <span>CALL 8778038383</span>
+                </a>
+
+                <a
+                  href="tel:7598611585"
+                  className="btn btn-secondary"
+                  style={{ flex: '1 1 160px', minWidth: '140px' }}
+                >
+                  <Phone size={18} />
+                  <span>CALL 7598611585</span>
                 </a>
 
                 <a

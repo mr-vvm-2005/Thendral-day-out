@@ -200,19 +200,28 @@ export default function FinalCTA({ onCheckAvailability, onBookNow }: FinalCTAPro
             fontWeight: 700,
             fontFamily: 'Fredoka, sans-serif',
           }}>
-            <a
-              href="tel:8778038383"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                color: '#ffffff',
-                textDecoration: 'none',
-              }}
-            >
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
               <Phone size={22} color="#38bdf8" />
-              <span>📞 8778038383</span>
-            </a>
+              <a
+                href="tel:8778038383"
+                style={{
+                  color: '#ffffff',
+                  textDecoration: 'none',
+                }}
+              >
+                8778038383
+              </a>
+              <span style={{ color: '#94a3b8' }}>/</span>
+              <a
+                href="tel:7598611585"
+                style={{
+                  color: '#ffffff',
+                  textDecoration: 'none',
+                }}
+              >
+                7598611585
+              </a>
+            </div>
 
             <a
               href={whatsappUrl}

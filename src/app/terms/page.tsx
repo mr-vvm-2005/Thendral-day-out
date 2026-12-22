@@ -79,7 +79,7 @@ export default function TermsPage() {
                 5. Questions
               </h2>
               <p>
-                For any clarifications regarding your booking terms, call <strong>8778038383</strong>.
+                For any clarifications regarding your booking terms, call <strong>8778038383 / 7598611585</strong>.
               </p>
             </div>
           </div>

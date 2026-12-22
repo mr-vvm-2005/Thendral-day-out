@@ -2275,7 +2275,7 @@ export default function AdminPage() {
                       />
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '8px', textAlign: 'center' }}>
-                      Compact digital event pass (1100 × 480 px) ready for download or sharing
+                      High-resolution digital event pass (1800 × 780 px) ready for download or sharing
                     </div>
                   </div>
                 )}

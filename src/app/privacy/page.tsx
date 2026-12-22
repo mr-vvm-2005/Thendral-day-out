@@ -84,7 +84,7 @@ export default function PrivacyPage() {
                 4. Contact Us
               </h2>
               <p>
-                For questions regarding data privacy, reach out to us at <strong>8778038383</strong> or visit us at Near Panpoli Thaika Bus Stop, Panpoli, Tenkasi.
+                For questions regarding data privacy, reach out to us at <strong>8778038383 / 7598611585</strong> or visit us at Near Panpoli Thaika Bus Stop, Panpoli, Tenkasi.
               </p>
             </div>
           </div>

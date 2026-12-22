@@ -157,15 +157,35 @@ export default function Header({ onOpenBooking }: HeaderProps) {
 
         {/* Desktop Quick Actions */}
         <div style={{ display: 'none', alignItems: 'center', gap: '10px' }} className="desktop-actions">
-          <a
-            href="tel:8778038383"
+          <div
             className="btn btn-outline btn-sm"
-            aria-label="Call 8778038383"
-            style={{ padding: '8px 16px', fontSize: '0.9rem' }}
+            style={{
+              padding: '5px 12px',
+              fontSize: '0.78rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              lineHeight: 1.2,
+            }}
           >
-            <Phone size={15} color="var(--primary-blue)" />
-            <span>8778038383</span>
-          </a>
+            <Phone size={15} color="var(--primary-blue)" style={{ flexShrink: 0 }} />
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+              <a
+                href="tel:8778038383"
+                aria-label="Call 8778038383"
+                style={{ color: 'inherit', textDecoration: 'none', fontWeight: 700 }}
+              >
+                8778038383
+              </a>
+              <a
+                href="tel:7598611585"
+                aria-label="Call 7598611585"
+                style={{ color: 'inherit', textDecoration: 'none', fontWeight: 700 }}
+              >
+                7598611585
+              </a>
+            </div>
+          </div>
 
           <button
             onClick={onOpenBooking}
@@ -229,14 +249,24 @@ export default function Header({ onOpenBooking }: HeaderProps) {
             ))}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <a
-              href="tel:8778038383"
-              className="btn btn-outline"
-              style={{ width: '100%' }}
-            >
-              <Phone size={18} />
-              <span>Call: 8778038383</span>
-            </a>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <a
+                href="tel:8778038383"
+                className="btn btn-outline"
+                style={{ width: '100%', padding: '10px 8px', fontSize: '0.88rem' }}
+              >
+                <Phone size={16} />
+                <span>8778038383</span>
+              </a>
+              <a
+                href="tel:7598611585"
+                className="btn btn-outline"
+                style={{ width: '100%', padding: '10px 8px', fontSize: '0.88rem' }}
+              >
+                <Phone size={16} />
+                <span>7598611585</span>
+              </a>
+            </div>
             <a
               href="https://wa.me/918778038383?text=Hello%20Thendral%20Day%20Out%2C%20I%20would%20like%20to%20enquire%20about%20a%20private%20full-day%20booking."
               target="_blank"

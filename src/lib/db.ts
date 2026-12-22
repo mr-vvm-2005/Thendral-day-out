@@ -37,14 +37,14 @@ export const defaultSettings: SettingData = {
   business_name: 'THENDRAL DAY OUT',
   parent_brand: 'by THENDRAL GROUPS',
   tagline: 'Swim • Play • Celebrate • Make Memories',
-  phone: '8778038383',
+  phone: '8778038383 / 7598611585',
   location: 'Near Panpoli Thaika Bus Stop, Panpoli, Tenkasi, Tamil Nadu',
   price: 3000,
   upi_id: '8778038383@upi',
   check_in_time: '09:00 AM',
   check_out_time: '06:00 PM',
   cancellation_policy:
-    'Please contact the team directly at 8778038383 for any cancellation or rescheduling requests. Cancellations are handled subject to administrative review.',
+    'Please contact the team directly at 8778038383 / 7598611585 for any cancellation or rescheduling requests. Cancellations are handled subject to administrative review.',
   rules_summary:
     'Venue is booked exclusively for full day. Outside prepared food permitted. Maintain pool safety and children supervision at all times.',
 };

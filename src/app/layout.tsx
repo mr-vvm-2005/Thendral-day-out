@@ -80,6 +80,18 @@ export default function RootLayout({
     description:
       'Private full-day family recreation and celebration venue in Panpoli, Tenkasi with swimming pools, kids play area, garden, dining space, and birthday party hall.',
     telephone: '+91-8778038383',
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        telephone: '+91-8778038383',
+        contactType: 'reservations',
+      },
+      {
+        '@type': 'ContactPoint',
+        telephone: '+91-7598611585',
+        contactType: 'reservations',
+      },
+    ],
     priceRange: '₹3,000',
     currenciesAccepted: 'INR',
     paymentAccepted: 'UPI',

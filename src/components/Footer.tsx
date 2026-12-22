@@ -132,11 +132,16 @@ export default function Footer() {
                   Panpoli, Tenkasi, Tamil Nadu
                 </span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Phone size={18} color="#86efac" style={{ flexShrink: 0 }} />
-                <a href="tel:8778038383" style={{ color: '#ffffff', fontWeight: 700, fontSize: '1.05rem' }}>
-                  8778038383
-                </a>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                <Phone size={18} color="#86efac" style={{ flexShrink: 0, marginTop: '4px' }} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <a href="tel:8778038383" style={{ color: '#ffffff', fontWeight: 700, fontSize: '1.05rem', textDecoration: 'none' }}>
+                    8778038383
+                  </a>
+                  <a href="tel:7598611585" style={{ color: '#ffffff', fontWeight: 700, fontSize: '1.05rem', textDecoration: 'none' }}>
+                    7598611585
+                  </a>
+                </div>
               </div>
             </div>
           </div>

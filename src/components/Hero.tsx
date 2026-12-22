@@ -304,12 +304,26 @@ export default function Hero({ onCheckAvailability, onBookNow }: HeroProps) {
               style={{
                 backgroundColor: 'rgba(255, 255, 255, 0.95)',
                 color: 'var(--primary-blue-dark)',
-                padding: '12px 24px',
-                fontSize: '1rem',
+                padding: '12px 22px',
+                fontSize: '0.96rem',
               }}
             >
               <Phone size={18} color="var(--primary-blue)" />
-              <span>CALL NOW: 8778038383</span>
+              <span>CALL: 8778038383</span>
+            </a>
+
+            <a
+              href="tel:7598611585"
+              className="btn btn-outline"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                color: 'var(--primary-blue-dark)',
+                padding: '12px 22px',
+                fontSize: '0.96rem',
+              }}
+            >
+              <Phone size={18} color="var(--primary-blue)" />
+              <span>CALL: 7598611585</span>
             </a>
 
             <a

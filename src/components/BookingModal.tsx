@@ -90,7 +90,7 @@ export default function BookingModal({ isOpen, onClose, initialDate }: BookingMo
         // ignore if not supported
       }
     } catch {
-      setErrorMsg('Unable to connect to server. Please call us directly at 8778038383.');
+      setErrorMsg('Unable to connect to server. Please call us directly at 8778038383 or 7598611585.');
     } finally {
       setLoading(false);
     }
@@ -290,14 +290,25 @@ export default function BookingModal({ isOpen, onClose, initialDate }: BookingMo
                 <span>Confirm on WhatsApp</span>
               </a>
 
-              <a
-                href="tel:8778038383"
-                className="btn btn-outline btn-lg"
-                style={{ width: '100%' }}
-              >
-                <Phone size={20} color="var(--primary-blue)" />
-                <span>Call Us: 8778038383</span>
-              </a>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                <a
+                  href="tel:8778038383"
+                  className="btn btn-outline btn-lg"
+                  style={{ flex: '1 1 180px', fontSize: '0.96rem' }}
+                >
+                  <Phone size={18} color="var(--primary-blue)" />
+                  <span>Call: 8778038383</span>
+                </a>
+
+                <a
+                  href="tel:7598611585"
+                  className="btn btn-outline btn-lg"
+                  style={{ flex: '1 1 180px', fontSize: '0.96rem' }}
+                >
+                  <Phone size={18} color="var(--primary-blue)" />
+                  <span>Call: 7598611585</span>
+                </a>
+              </div>
             </div>
           </div>
         ) : (

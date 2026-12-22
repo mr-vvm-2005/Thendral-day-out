@@ -86,9 +86,15 @@ export default function CancellationPage() {
                 <Phone size={20} color="var(--primary-blue)" />
                 <div>
                   <div style={{ fontWeight: 700, color: 'var(--primary-blue-dark)' }}>Direct Management Line</div>
-                  <a href="tel:8778038383" style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--accent-green)' }}>
-                    8778038383
-                  </a>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+                    <a href="tel:8778038383" style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--accent-green)', textDecoration: 'none' }}>
+                      8778038383
+                    </a>
+                    <span style={{ color: '#94a3b8', fontWeight: 700 }}>/</span>
+                    <a href="tel:7598611585" style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--accent-green)', textDecoration: 'none' }}>
+                      7598611585
+                    </a>
+                  </div>
                 </div>
               </div>
 
