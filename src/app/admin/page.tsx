@@ -35,9 +35,11 @@ import {
   RotateCcw,
   Menu,
   X,
+  Pencil,
 } from 'lucide-react';
-import { Booking, Customer, SettingData } from '@/lib/types';
+import { Booking, BookingStatus, Customer, SettingData } from '@/lib/types';
 import { generateTicketImage, downloadTicketDataUrl } from '@/lib/ticketImage';
+import AdminPaymentFields, { PaymentFormValues, parseAmountValue } from '@/components/AdminPaymentFields';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -71,12 +73,35 @@ export default function AdminPage() {
   const [formName, setFormName] = useState('');
   const [formPhone, setFormPhone] = useState('');
   const [formDate, setFormDate] = useState('');
-  const [formPaymentStatus, setFormPaymentStatus] = useState<'PAID' | 'PENDING'>('PAID');
-  const [formPaymentMethod, setFormPaymentMethod] = useState<'UPI' | 'CASH'>('UPI');
-  const [formPaymentRef, setFormPaymentRef] = useState('');
-  const [formNotes, setFormNotes] = useState('');
+  const [formPayment, setFormPayment] = useState<PaymentFormValues>({
+    amount: '3000',
+    advanceAmount: '0',
+    paidAmount: '3000',
+    paymentStatus: 'PAID',
+    paymentMethod: 'UPI',
+    paymentReference: '',
+    notes: '',
+  });
   const [formError, setFormError] = useState('');
   const [createSubmitting, setCreateSubmitting] = useState(false);
+
+  // Edit booking modal states
+  const [bookingToEdit, setBookingToEdit] = useState<Booking | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editDate, setEditDate] = useState('');
+  const [editBookingStatus, setEditBookingStatus] = useState<BookingStatus>('CONFIRMED');
+  const [editPayment, setEditPayment] = useState<PaymentFormValues>({
+    amount: '3000',
+    advanceAmount: '0',
+    paidAmount: '3000',
+    paymentStatus: 'PAID',
+    paymentMethod: 'UPI',
+    paymentReference: '',
+    notes: '',
+  });
+  const [editError, setEditError] = useState('');
+  const [editSubmitting, setEditSubmitting] = useState(false);
 
   // Filter & Search
   const [searchQuery, setSearchQuery] = useState('');
@@ -133,6 +158,46 @@ export default function AdminPage() {
     router.push('/admin/login');
   };
 
+  const getPaidAmount = (b: Booking) =>
+    b.paid_amount !== undefined ? b.paid_amount : b.payment_status === 'PAID' ? b.amount : 0;
+
+  const openCreateModal = () => {
+    const defaultPrice = String(settings?.price || 3000);
+    setFormName('');
+    setFormPhone('');
+    setFormDate('');
+    setFormPayment({
+      amount: defaultPrice,
+      advanceAmount: '0',
+      paidAmount: defaultPrice,
+      paymentStatus: 'PAID',
+      paymentMethod: 'UPI',
+      paymentReference: '',
+      notes: '',
+    });
+    setFormError('');
+    setIsCreateModalOpen(true);
+  };
+
+  const openEditBookingModal = (b: Booking) => {
+    const paid = getPaidAmount(b);
+    setBookingToEdit(b);
+    setEditName(b.customer_name);
+    setEditPhone(b.customer_phone);
+    setEditDate(b.booking_date);
+    setEditBookingStatus(b.booking_status);
+    setEditPayment({
+      amount: String(b.amount),
+      advanceAmount: String(b.advance_amount ?? 0),
+      paidAmount: String(paid),
+      paymentStatus: b.payment_status,
+      paymentMethod: b.payment_method,
+      paymentReference: b.payment_reference || '',
+      notes: b.notes || '',
+    });
+    setEditError('');
+  };
+
   const handleCreateBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
@@ -141,6 +206,10 @@ export default function AdminPage() {
       setFormError('Please fill in Customer Name, Mobile Number, and Date.');
       return;
     }
+
+    const totalAmt = parseAmountValue(formPayment.amount);
+    const advanceAmt = parseAmountValue(formPayment.advanceAmount);
+    const paidAmt = parseAmountValue(formPayment.paidAmount);
 
     try {
       setCreateSubmitting(true);
@@ -151,11 +220,13 @@ export default function AdminPage() {
           customer_name: formName.trim(),
           customer_phone: formPhone.trim(),
           booking_date: formDate,
-          amount: 3000,
-          payment_status: formPaymentStatus,
-          payment_method: formPaymentMethod,
-          payment_reference: formPaymentRef.trim(),
-          notes: formNotes.trim(),
+          amount: totalAmt,
+          advance_amount: advanceAmt,
+          paid_amount: paidAmt,
+          payment_status: formPayment.paymentStatus,
+          payment_method: formPayment.paymentMethod,
+          payment_reference: formPayment.paymentReference.trim(),
+          notes: formPayment.notes.trim(),
         }),
       });
 
@@ -166,13 +237,6 @@ export default function AdminPage() {
       }
 
       setIsCreateModalOpen(false);
-      // Reset form
-      setFormName('');
-      setFormPhone('');
-      setFormDate('');
-      setFormPaymentRef('');
-      setFormNotes('');
-      // Reload updated records
       await loadData();
 
       // Automatically open the generated E-Ticket modal for immediate image download
@@ -183,6 +247,59 @@ export default function AdminPage() {
       setFormError('Network error while creating booking.');
     } finally {
       setCreateSubmitting(false);
+    }
+  };
+
+  const handleUpdateBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bookingToEdit) return;
+    setEditError('');
+
+    if (!editName.trim() || !editPhone.trim() || !editDate) {
+      setEditError('Customer Name, Mobile Number, and Booking Date are required.');
+      return;
+    }
+
+    const totalAmt = parseAmountValue(editPayment.amount);
+    const advanceAmt = parseAmountValue(editPayment.advanceAmount);
+    const paidAmt = parseAmountValue(editPayment.paidAmount);
+
+    try {
+      setEditSubmitting(true);
+      const res = await fetch(`/api/admin/bookings/${bookingToEdit.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_name: editName.trim(),
+          customer_phone: editPhone.trim(),
+          booking_date: editDate,
+          booking_status: editBookingStatus,
+          amount: totalAmt,
+          advance_amount: advanceAmt,
+          paid_amount: paidAmt,
+          payment_status: editPayment.paymentStatus,
+          payment_method: editPayment.paymentMethod,
+          payment_reference: editPayment.paymentReference.trim(),
+          notes: editPayment.notes.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setEditError(data.error || 'Failed to update booking.');
+        return;
+      }
+
+      const updatedId = bookingToEdit.id;
+      setBookingToEdit(null);
+      if (selectedBookingForDetails?.id === updatedId && data.booking) {
+        setSelectedBookingForDetails(data.booking);
+      }
+      await loadData();
+    } catch {
+      setEditError('Network error while updating booking.');
+    } finally {
+      setEditSubmitting(false);
     }
   };
 
@@ -209,6 +326,8 @@ export default function AdminPage() {
         customerPhone: booking.customer_phone,
         bookingDate: booking.booking_date,
         amount: booking.amount,
+        advanceAmount: booking.advance_amount,
+        paidAmount: getPaidAmount(booking),
         bookingStatus: booking.booking_status,
         paymentStatus: booking.payment_status,
         paymentMethod: booking.payment_method,
@@ -235,7 +354,13 @@ export default function AdminPage() {
   const handleSendTicketWhatsApp = (booking: Booking) => {
     const cleanPhone = booking.customer_phone.replace(/\D/g, '');
     const phoneWithCountry = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone}`;
-    const msg = `Hello ${booking.customer_name}! 🎉\n\nYour private full-day booking at *THENDRAL DAY OUT* is confirmed!\n\n📋 *Booking ID:* ${booking.booking_id}\n📅 *Date:* ${booking.booking_date} (09:00 AM – 06:00 PM)\n💰 *Amount:* ₹${booking.amount} (${booking.payment_status})\n📍 *Location:* Near Panpoli Thaika Bus Stop, Panpoli, Tenkasi\n\n🎟️ *View & Download your Digital Ticket:* https://thendraldayout.com/ticket/${booking.booking_id}\n\nWe look forward to welcoming you and your family!`;
+    const paid = getPaidAmount(booking);
+    const bal = Math.max(0, booking.amount - paid);
+    const amountLine =
+      bal > 0
+        ? `💰 *Amount:* ₹${booking.amount.toLocaleString()} (Paid: ₹${paid.toLocaleString()}, Balance Due: ₹${bal.toLocaleString()})`
+        : `💰 *Amount:* ₹${booking.amount.toLocaleString()} (${booking.payment_status})`;
+    const msg = `Hello ${booking.customer_name}! 🎉\n\nYour private full-day booking at *THENDRAL DAY OUT* is confirmed!\n\n📋 *Booking ID:* ${booking.booking_id}\n📅 *Date:* ${booking.booking_date} (09:00 AM – 06:00 PM)\n${amountLine}\n📍 *Location:* Near Panpoli Thaika Bus Stop, Panpoli, Tenkasi\n\n🎟️ *View & Download your Digital Ticket:* https://thendraldayout.com/ticket/${booking.booking_id}\n\nWe look forward to welcoming you and your family!`;
     const url = `https://wa.me/${phoneWithCountry}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
   };
@@ -429,7 +554,7 @@ export default function AdminPage() {
         </div>
 
         <button
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={openCreateModal}
           className="btn btn-sm"
           style={{ backgroundColor: 'var(--accent-green)', color: '#ffffff', padding: '6px 12px', fontSize: '0.8rem', fontWeight: 700 }}
         >
@@ -630,7 +755,7 @@ export default function AdminPage() {
             </button>
 
             <button
-              onClick={() => setIsCreateModalOpen(true)}
+              onClick={openCreateModal}
               className="btn btn-primary btn-sm"
               style={{ backgroundColor: 'var(--accent-green)' }}
             >
@@ -698,7 +823,7 @@ export default function AdminPage() {
                   ₹{(overview.confirmedRevenue || 0).toLocaleString()}
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                  Paid bookings × ₹3,000 (Excl. Cancelled)
+                  Collected from confirmed bookings{overview.totalBalanceDue > 0 ? ` • Due: ₹${overview.totalBalanceDue.toLocaleString()}` : ''}
                 </div>
               </div>
 
@@ -800,7 +925,11 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {bookings.slice(0, 5).map((b) => (
+                    {bookings.slice(0, 5).map((b) => {
+                      const paid = getPaidAmount(b);
+                      const adv = b.advance_amount ?? 0;
+                      const bal = Math.max(0, b.amount - paid);
+                      return (
                       <tr key={b.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                         <td style={{ padding: '14px 20px', fontWeight: 700, fontFamily: 'monospace' }}>
                           {b.booking_id}
@@ -812,8 +941,15 @@ export default function AdminPage() {
                         <td style={{ padding: '14px 20px', fontWeight: 600 }}>
                           {b.booking_date}
                         </td>
-                        <td style={{ padding: '14px 20px', fontWeight: 700, color: 'var(--accent-green)' }}>
-                          ₹{b.amount.toLocaleString()}
+                        <td style={{ padding: '14px 20px' }}>
+                          <div style={{ fontWeight: 700, color: 'var(--accent-green)' }}>
+                            ₹{b.amount.toLocaleString()}
+                          </div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                            Paid: ₹{paid.toLocaleString()}
+                            {adv > 0 ? ` • Adv: ₹${adv.toLocaleString()}` : ''}
+                            {bal > 0 ? ` • Bal: ₹${bal.toLocaleString()}` : ''}
+                          </div>
                         </td>
                         <td style={{ padding: '14px 20px' }}>
                           <span className={`status-badge ${b.booking_status.toLowerCase()}`}>
@@ -821,7 +957,25 @@ export default function AdminPage() {
                           </span>
                         </td>
                         <td style={{ padding: '14px 20px' }}>
-                          <div style={{ display: 'flex', gap: '8px' }}>
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <button
+                              onClick={() => openEditBookingModal(b)}
+                              title="Edit amount, advance, and paid amount"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '6px 12px',
+                                borderRadius: '8px',
+                                backgroundColor: '#fef3c7',
+                                color: '#92400e',
+                                fontSize: '0.82rem',
+                                fontWeight: 700,
+                              }}
+                            >
+                              <Pencil size={13} />
+                              <span>Edit</span>
+                            </button>
                             <button
                               onClick={() => setSelectedBookingForDetails(b)}
                               style={{
@@ -857,7 +1011,8 @@ export default function AdminPage() {
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1096,7 +1251,28 @@ export default function AdminPage() {
                       </td>
                     </tr>
                   ) : (
-                    filteredBookings.map((b) => (
+                    filteredBookings.map((b) => {
+                      const paid = getPaidAmount(b);
+                      const adv = b.advance_amount ?? 0;
+                      const bal = Math.max(0, b.amount - paid);
+                      const badgeBg =
+                        b.payment_status === 'PAID'
+                          ? '#dcfce7'
+                          : b.payment_status === 'PARTIAL'
+                            ? '#e0f2fe'
+                            : b.payment_status === 'FAILED'
+                              ? '#fee2e2'
+                              : '#fef3c7';
+                      const badgeColor =
+                        b.payment_status === 'PAID'
+                          ? '#15803d'
+                          : b.payment_status === 'PARTIAL'
+                            ? '#0369a1'
+                            : b.payment_status === 'FAILED'
+                              ? '#dc2626'
+                              : '#b45309';
+
+                      return (
                       <tr key={b.id} style={{ borderBottom: '1px solid #f1f5f9', backgroundColor: selectedBookingIds.includes(b.id) ? '#fef2f2' : 'transparent' }}>
                         <td style={{ padding: '14px 14px', textAlign: 'center' }}>
                           <input
@@ -1123,8 +1299,19 @@ export default function AdminPage() {
                         <td style={{ padding: '14px 20px', fontWeight: 700, color: 'var(--primary-blue-dark)' }}>
                           {b.booking_date}
                         </td>
-                        <td style={{ padding: '14px 20px', fontWeight: 700, color: 'var(--accent-green)' }}>
-                          ₹{b.amount.toLocaleString()}
+                        <td style={{ padding: '14px 20px' }}>
+                          <div style={{ fontWeight: 700, color: 'var(--accent-green)' }}>
+                            ₹{b.amount.toLocaleString()}
+                          </div>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                            Paid: ₹{paid.toLocaleString()}
+                            {adv > 0 ? ` • Adv: ₹${adv.toLocaleString()}` : ''}
+                          </div>
+                          {bal > 0 && (
+                            <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#d97706' }}>
+                              Due: ₹{bal.toLocaleString()}
+                            </div>
+                          )}
                         </td>
                         <td style={{ padding: '14px 20px' }}>
                           <span style={{
@@ -1132,8 +1319,8 @@ export default function AdminPage() {
                             fontWeight: 700,
                             padding: '3px 8px',
                             borderRadius: '6px',
-                            backgroundColor: b.payment_status === 'PAID' ? '#dcfce7' : '#fef3c7',
-                            color: b.payment_status === 'PAID' ? '#15803d' : '#b45309',
+                            backgroundColor: badgeBg,
+                            color: badgeColor,
                           }}>
                             {b.payment_status} ({b.payment_method})
                           </span>
@@ -1145,6 +1332,24 @@ export default function AdminPage() {
                         </td>
                         <td style={{ padding: '14px 20px' }}>
                           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            <button
+                              onClick={() => openEditBookingModal(b)}
+                              title="Edit amount, advance, and paid amount"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '6px 10px',
+                                borderRadius: '6px',
+                                backgroundColor: '#fef3c7',
+                                color: '#92400e',
+                                fontSize: '0.8rem',
+                                fontWeight: 700,
+                              }}
+                            >
+                              <Pencil size={13} />
+                              <span>Edit</span>
+                            </button>
                             <button
                               onClick={() => setSelectedBookingForDetails(b)}
                               style={{
@@ -1215,7 +1420,8 @@ export default function AdminPage() {
                           </div>
                         </td>
                       </tr>
-                    ))
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -1316,7 +1522,7 @@ export default function AdminPage() {
                   Monthly Revenue Performance
                 </h2>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  Only confirmed paid bookings (₹3,000 / day) are included in confirmed revenue.
+                  Sum of actual paid amounts from confirmed bookings (excluding cancelled).
                 </p>
               </div>
 
@@ -1499,8 +1705,10 @@ export default function AdminPage() {
               style={{
                 backgroundColor: '#ffffff',
                 borderRadius: '24px',
-                maxWidth: '520px',
+                maxWidth: '540px',
                 width: '100%',
+                maxHeight: '92vh',
+                overflowY: 'auto',
                 padding: '28px',
                 boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
               }}
@@ -1519,7 +1727,7 @@ export default function AdminPage() {
               )}
 
               <form onSubmit={handleCreateBooking}>
-                <div style={{ marginBottom: '14px' }}>
+                <div style={{ marginBottom: '12px' }}>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Customer Name *</label>
                   <input
                     type="text"
@@ -1531,62 +1739,32 @@ export default function AdminPage() {
                   />
                 </div>
 
-                <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Mobile Number *</label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="e.g. 9840123456"
-                    value={formPhone}
-                    onChange={(e) => setFormPhone(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}
-                  />
-                </div>
-
-                <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Booking Date *</label>
-                  <input
-                    type="date"
-                    required
-                    value={formDate}
-                    onChange={(e) => setFormDate(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Amount</label>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Mobile Number *</label>
                     <input
-                      type="text"
-                      disabled
-                      value="₹3,000 (Full Day)"
-                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', backgroundColor: '#f1f5f9', fontWeight: 700 }}
+                      type="tel"
+                      required
+                      placeholder="e.g. 9840123456"
+                      value={formPhone}
+                      onChange={(e) => setFormPhone(e.target.value)}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}
                     />
                   </div>
+
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Payment Status</label>
-                    <select
-                      value={formPaymentStatus}
-                      onChange={(e) => setFormPaymentStatus(e.target.value as any)}
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Booking Date *</label>
+                    <input
+                      type="date"
+                      required
+                      value={formDate}
+                      onChange={(e) => setFormDate(e.target.value)}
                       style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}
-                    >
-                      <option value="PAID">PAID</option>
-                      <option value="PENDING">PENDING</option>
-                    </select>
+                    />
                   </div>
                 </div>
 
-                <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>UPI Reference / Notes</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. UPI/261029/7741 or GooglePay"
-                    value={formPaymentRef}
-                    onChange={(e) => setFormPaymentRef(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}
-                  />
-                </div>
+                <AdminPaymentFields values={formPayment} onChange={setFormPayment} />
 
                 <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
                   <button
@@ -1604,6 +1782,128 @@ export default function AdminPage() {
                     style={{ flex: 1 }}
                   >
                     {createSubmitting ? 'Verifying...' : 'Create Booking'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL: EDIT BOOKING AMOUNTS & PAYMENT */}
+        {bookingToEdit && (
+          <div
+            onClick={() => !editSubmitting && setBookingToEdit(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 115,
+              backgroundColor: 'rgba(7, 27, 44, 0.72)',
+              backdropFilter: 'blur(4px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '16px',
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                backgroundColor: '#ffffff',
+                borderRadius: '24px',
+                maxWidth: '540px',
+                width: '100%',
+                maxHeight: '92vh',
+                overflowY: 'auto',
+                padding: '28px',
+                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--primary-blue-dark)' }}>
+                  Edit Booking &amp; Payment
+                </h2>
+                <span style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.88rem', color: 'var(--primary-blue)' }}>
+                  {bookingToEdit.booking_id}
+                </span>
+              </div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '18px' }}>
+                Update total amount, advance amount, paid amount, or guest details.
+              </p>
+
+              {editError && (
+                <div style={{ padding: '10px 14px', backgroundColor: 'var(--color-booked-bg)', color: '#991b1b', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 600, marginBottom: '16px' }}>
+                  {editError}
+                </div>
+              )}
+
+              <form onSubmit={handleUpdateBooking}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Customer Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Mobile Number *</label>
+                    <input
+                      type="tel"
+                      required
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Booking Date *</label>
+                    <input
+                      type="date"
+                      required
+                      value={editDate}
+                      onChange={(e) => setEditDate(e.target.value)}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>Booking Status</label>
+                    <select
+                      value={editBookingStatus}
+                      onChange={(e) => setEditBookingStatus(e.target.value as BookingStatus)}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}
+                    >
+                      <option value="CONFIRMED">CONFIRMED</option>
+                      <option value="PENDING">PENDING</option>
+                      <option value="CANCELLED">CANCELLED</option>
+                    </select>
+                  </div>
+                </div>
+
+                <AdminPaymentFields values={editPayment} onChange={setEditPayment} allowFailedStatus />
+
+                <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
+                  <button
+                    type="button"
+                    disabled={editSubmitting}
+                    onClick={() => setBookingToEdit(null)}
+                    className="btn btn-outline"
+                    style={{ flex: 1 }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={editSubmitting}
+                    className="btn btn-primary"
+                    style={{ flex: 1 }}
+                  >
+                    {editSubmitting ? 'Saving...' : 'Save Changes'}
                   </button>
                 </div>
               </form>
@@ -1660,8 +1960,22 @@ export default function AdminPage() {
                   <span style={{ fontWeight: 700 }}>{selectedBookingForDetails.booking_date} (Full Day)</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Amount:</span>
-                  <span style={{ fontWeight: 700, color: 'var(--accent-green)' }}>₹{selectedBookingForDetails.amount}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Total Amount:</span>
+                  <span style={{ fontWeight: 700, color: 'var(--primary-blue-dark)' }}>₹{selectedBookingForDetails.amount.toLocaleString()}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Advance Amount:</span>
+                  <span style={{ fontWeight: 700, color: '#0284c7' }}>₹{(selectedBookingForDetails.advance_amount ?? 0).toLocaleString()}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Paid Amount:</span>
+                  <span style={{ fontWeight: 700, color: 'var(--accent-green)' }}>₹{getPaidAmount(selectedBookingForDetails).toLocaleString()}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Balance Due:</span>
+                  <span style={{ fontWeight: 800, color: Math.max(0, selectedBookingForDetails.amount - getPaidAmount(selectedBookingForDetails)) > 0 ? '#d97706' : 'var(--accent-green)' }}>
+                    ₹{Math.max(0, selectedBookingForDetails.amount - getPaidAmount(selectedBookingForDetails)).toLocaleString()}
+                  </span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-muted)' }}>Payment Status:</span>
@@ -1682,6 +1996,14 @@ export default function AdminPage() {
 
               {/* Actions */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <button
+                  onClick={() => openEditBookingModal(selectedBookingForDetails)}
+                  className="btn btn-secondary"
+                  style={{ width: '100%' }}
+                >
+                  <Pencil size={16} />
+                  <span>Edit Amount, Advance &amp; Paid Amount</span>
+                </button>
                 <button
                   onClick={() => {
                     openTicketImageModal(selectedBookingForDetails);

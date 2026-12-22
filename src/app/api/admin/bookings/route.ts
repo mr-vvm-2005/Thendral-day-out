@@ -5,6 +5,9 @@ import { PaymentMethod, PaymentStatus } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
+const VALID_PAYMENT_STATUSES: PaymentStatus[] = ['PAID', 'PARTIAL', 'PENDING', 'FAILED'];
+const VALID_PAYMENT_METHODS: PaymentMethod[] = ['UPI', 'CASH', 'BANK_TRANSFER'];
+
 export async function GET(req: Request) {
   const session = await getAdminSession();
   if (!session) {
@@ -52,6 +55,8 @@ export async function POST(req: Request) {
       booking_date,
       booking_type = 'Private Full-Day Booking',
       amount = 3000,
+      advance_amount = 0,
+      paid_amount,
       payment_status = 'PAID',
       payment_method = 'UPI',
       payment_reference,
@@ -73,15 +78,54 @@ export async function POST(req: Request) {
       );
     }
 
+    const parsedAmount = Number(amount);
+    const parsedAdvance = Number(advance_amount);
+    const parsedPaid =
+      paid_amount !== undefined && paid_amount !== ''
+        ? Number(paid_amount)
+        : payment_status === 'PAID'
+          ? parsedAmount
+          : parsedAdvance > 0
+            ? parsedAdvance
+            : 0;
+
+    if (
+      !Number.isFinite(parsedAmount) ||
+      parsedAmount < 0 ||
+      !Number.isFinite(parsedAdvance) ||
+      parsedAdvance < 0 ||
+      !Number.isFinite(parsedPaid) ||
+      parsedPaid < 0
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Amounts must be valid non-negative numbers.' },
+        { status: 400 }
+      );
+    }
+
+    const safePaymentStatus: PaymentStatus = VALID_PAYMENT_STATUSES.includes(payment_status)
+      ? payment_status
+      : parsedPaid >= parsedAmount && parsedAmount > 0
+        ? 'PAID'
+        : parsedPaid > 0
+          ? 'PARTIAL'
+          : 'PENDING';
+
+    const safePaymentMethod: PaymentMethod = VALID_PAYMENT_METHODS.includes(payment_method)
+      ? payment_method
+      : 'UPI';
+
     const result = await createBookingRecord({
       customer_name: String(customer_name),
       customer_phone: cleanPhone,
       booking_date: String(booking_date),
       booking_type: String(booking_type),
-      amount: Number(amount),
-      payment_status: payment_status as PaymentStatus,
-      payment_method: payment_method as PaymentMethod,
-      payment_reference: payment_reference || 'Admin Entry - UPI',
+      amount: parsedAmount,
+      advance_amount: parsedAdvance,
+      paid_amount: parsedPaid,
+      payment_status: safePaymentStatus,
+      payment_method: safePaymentMethod,
+      payment_reference: payment_reference ? String(payment_reference).trim() : `Admin Entry - ${safePaymentMethod}`,
       booking_status: 'CONFIRMED',
       notes: notes ? String(notes).trim() : '',
     });

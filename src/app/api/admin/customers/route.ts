@@ -19,10 +19,10 @@ export async function GET() {
     const cancelledCount = customerBookings.filter((b) => b.booking_status === 'CANCELLED').length;
     const pendingCount = customerBookings.filter((b) => b.booking_status === 'PENDING').length;
 
-    // Revenue from paid confirmed bookings only
+    // Collected revenue from confirmed bookings using actual paid_amount
     const confirmedAmount = customerBookings
-      .filter((b) => b.booking_status === 'CONFIRMED' && b.payment_status === 'PAID')
-      .reduce((sum, b) => sum + (b.amount || 3000), 0);
+      .filter((b) => b.booking_status === 'CONFIRMED')
+      .reduce((sum, b) => sum + (b.paid_amount ?? 0), 0);
 
     return {
       ...c,

@@ -37,6 +37,10 @@ export async function GET(req: Request) {
       },
     });
 
+    const paidAmount = booking.paid_amount ?? (booking.payment_status === 'PAID' ? booking.amount : 0);
+    const advanceAmount = booking.advance_amount ?? 0;
+    const balanceDue = Math.max(0, booking.amount - paidAmount);
+
     return NextResponse.json({
       success: true,
       ticket: {
@@ -45,6 +49,9 @@ export async function GET(req: Request) {
         booking_date: booking.booking_date,
         booking_type: booking.booking_type,
         amount: booking.amount,
+        advance_amount: advanceAmount,
+        paid_amount: paidAmount,
+        balance_due: balanceDue,
         payment_status: booking.payment_status,
         payment_method: booking.payment_method,
         payment_reference: booking.payment_reference || 'UPI Verified',

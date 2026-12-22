@@ -16,9 +16,22 @@ export async function POST(
   try {
     const { id } = await params;
     const body = await req.json().catch(() => ({}));
-    const { payment_reference = 'UPI Confirmed by Admin' } = body;
+    const {
+      payment_reference = 'UPI Confirmed by Admin',
+      amount,
+      advance_amount,
+      paid_amount,
+      payment_status,
+      payment_method,
+    } = body;
 
-    const result = await confirmBookingById(id, String(payment_reference));
+    const result = await confirmBookingById(id, String(payment_reference), {
+      ...(amount !== undefined ? { amount: Number(amount) } : {}),
+      ...(advance_amount !== undefined ? { advance_amount: Number(advance_amount) } : {}),
+      ...(paid_amount !== undefined ? { paid_amount: Number(paid_amount) } : {}),
+      ...(payment_status !== undefined ? { payment_status } : {}),
+      ...(payment_method !== undefined ? { payment_method } : {}),
+    });
 
     if (result.status === 'not_found') {
       return NextResponse.json({ success: false, error: 'Booking not found.' }, { status: 404 });

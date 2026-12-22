@@ -6,6 +6,8 @@ export interface TicketImageParams {
   customerPhone?: string;
   bookingDate: string;
   amount: number;
+  advanceAmount?: number;
+  paidAmount?: number;
   bookingStatus: string;
   paymentStatus: string;
   paymentMethod?: string;
@@ -261,11 +263,31 @@ export async function generateTicketImage(params: TicketImageParams): Promise<st
   ctx.fillStyle = '#072b4a';
   ctx.fillText('09:00 AM – 06:00 PM', centerX + timeLabelW, line2Y);
 
+  const paidAmount =
+    params.paidAmount !== undefined
+      ? params.paidAmount
+      : params.paymentStatus === 'PAID'
+        ? params.amount
+        : 0;
+  const balanceDue = Math.max(0, params.amount - paidAmount);
+
   ctx.fillStyle = '#64748b';
   ctx.fillText('PASS: ', dateX, line2Y);
   const passLabelW = ctx.measureText('PASS: ').width;
-  ctx.fillStyle = '#059669';
-  ctx.fillText(`₹${params.amount.toLocaleString()} Confirmed`, dateX + passLabelW, line2Y);
+  if (paidAmount >= params.amount && params.amount > 0) {
+    ctx.fillStyle = '#059669';
+    ctx.fillText(`₹${paidAmount.toLocaleString()} Paid`, dateX + passLabelW, line2Y);
+  } else if (paidAmount > 0) {
+    ctx.fillStyle = '#d97706';
+    ctx.fillText(
+      `₹${paidAmount.toLocaleString()} Paid • Bal ₹${balanceDue.toLocaleString()}`,
+      dateX + passLabelW,
+      line2Y
+    );
+  } else {
+    ctx.fillStyle = '#d97706';
+    ctx.fillText(`₹${params.amount.toLocaleString()} Due`, dateX + passLabelW, line2Y);
+  }
 
   // Feature Pills
   const pillsY = line2Y + 34;

@@ -27,15 +27,19 @@ export async function GET(req: Request) {
   const pendingBookings = bookings.filter((b) => b.booking_status === 'PENDING');
   const cancelledBookings = bookings.filter((b) => b.booking_status === 'CANCELLED');
 
-  // Confirmed Revenue = Confirmed paid bookings × ₹3,000 (DO NOT count cancelled)
-  const confirmedPaidBookings = confirmedBookings.filter((b) => b.payment_status === 'PAID');
-  const confirmedRevenue = confirmedPaidBookings.reduce((sum, b) => sum + (b.amount || 3000), 0);
+  // Confirmed Revenue = actual paid_amount across confirmed bookings (DO NOT count cancelled)
+  const confirmedRevenue = confirmedBookings.reduce((sum, b) => sum + (b.paid_amount ?? 0), 0);
+  const totalAdvanceCollected = confirmedBookings.reduce((sum, b) => sum + (b.advance_amount ?? 0), 0);
+  const totalBalanceDue = confirmedBookings.reduce(
+    (sum, b) => sum + Math.max(0, (b.amount || 0) - (b.paid_amount || 0)),
+    0
+  );
 
   // This month bookings
   const thisMonthBookings = bookings.filter((b) => b.booking_date.startsWith(currentMonthStr));
   const thisMonthRevenue = thisMonthBookings
-    .filter((b) => b.booking_status === 'CONFIRMED' && b.payment_status === 'PAID')
-    .reduce((sum, b) => sum + (b.amount || 3000), 0);
+    .filter((b) => b.booking_status === 'CONFIRMED')
+    .reduce((sum, b) => sum + (b.paid_amount ?? 0), 0);
 
   // Upcoming bookings
   const upcomingBookings = bookings.filter(
@@ -43,9 +47,8 @@ export async function GET(req: Request) {
   );
 
   // Today's booking
-  const todaysBooking = bookings.find(
-    (b) => b.booking_date === todayStr && b.booking_status === 'CONFIRMED'
-  ) || null;
+  const todaysBooking =
+    bookings.find((b) => b.booking_date === todayStr && b.booking_status === 'CONFIRMED') || null;
 
   // Monthly breakdown
   const monthlyMap: Record<string, { month: string; confirmed: number; revenue: number; cancelled: number }> = {};
@@ -54,9 +57,9 @@ export async function GET(req: Request) {
     if (!monthlyMap[m]) {
       monthlyMap[m] = { month: m, confirmed: 0, revenue: 0, cancelled: 0 };
     }
-    if (b.booking_status === 'CONFIRMED' && b.payment_status === 'PAID') {
+    if (b.booking_status === 'CONFIRMED') {
       monthlyMap[m].confirmed += 1;
-      monthlyMap[m].revenue += b.amount || 3000;
+      monthlyMap[m].revenue += b.paid_amount ?? 0;
     } else if (b.booking_status === 'CANCELLED') {
       monthlyMap[m].cancelled += 1;
     }
@@ -68,9 +71,11 @@ export async function GET(req: Request) {
 
   // Handle CSV export
   if (format === 'csv') {
-    let csv = 'Booking ID,Customer Name,Phone,Date,Type,Amount,Payment Status,Booking Status,Created At\n';
+    let csv =
+      'Booking ID,Customer Name,Phone,Date,Type,Total Amount,Advance Amount,Paid Amount,Balance Due,Payment Status,Payment Method,Booking Status,Created At\n';
     for (const b of bookings) {
-      csv += `"${b.booking_id}","${b.customer_name}","${b.customer_phone}","${b.booking_date}","${b.booking_type}",${b.amount},"${b.payment_status}","${b.booking_status}","${b.created_at}"\n`;
+      const balanceDue = Math.max(0, (b.amount || 0) - (b.paid_amount || 0));
+      csv += `"${b.booking_id}","${b.customer_name}","${b.customer_phone}","${b.booking_date}","${b.booking_type}",${b.amount},${b.advance_amount ?? 0},${b.paid_amount ?? 0},${balanceDue},"${b.payment_status}","${b.payment_method}","${b.booking_status}","${b.created_at}"\n`;
     }
 
     return new NextResponse(csv, {
@@ -90,6 +95,8 @@ export async function GET(req: Request) {
       pendingCount: pendingBookings.length,
       cancelledCount: cancelledBookings.length,
       confirmedRevenue,
+      totalAdvanceCollected,
+      totalBalanceDue,
       thisMonthBookingsCount: thisMonthBookings.length,
       thisMonthRevenue,
       upcomingCount: upcomingBookings.length,

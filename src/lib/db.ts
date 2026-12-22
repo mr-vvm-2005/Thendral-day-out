@@ -65,6 +65,39 @@ function getSqlClient(): SqlClient | null {
   return neon(url);
 }
 
+function normalizeBookingAmounts(raw: {
+  amount?: unknown;
+  advance_amount?: unknown;
+  paid_amount?: unknown;
+  payment_status?: unknown;
+}): {
+  amount: number;
+  advance_amount: number;
+  paid_amount: number;
+} {
+  const amount = Number.isFinite(Number(raw.amount)) ? Math.max(0, Math.round(Number(raw.amount))) : 3000;
+  const advance_amount =
+    raw.advance_amount != null && Number.isFinite(Number(raw.advance_amount))
+      ? Math.max(0, Math.round(Number(raw.advance_amount)))
+      : 0;
+  const paid_amount =
+    raw.paid_amount != null && Number.isFinite(Number(raw.paid_amount))
+      ? Math.max(0, Math.round(Number(raw.paid_amount)))
+      : String(raw.payment_status) === 'PAID'
+        ? amount
+        : 0;
+  return { amount, advance_amount, paid_amount };
+}
+
+function normalizeBookingRecord(raw: Booking): Booking {
+  const amounts = normalizeBookingAmounts(raw);
+  return {
+    ...raw,
+    ...amounts,
+    notes: raw.notes ?? '',
+  };
+}
+
 function getSeedData(): DatabaseSchema {
   if (fs.existsSync(DB_PATH)) {
     try {
@@ -72,7 +105,7 @@ function getSeedData(): DatabaseSchema {
       return {
         users: Array.isArray(parsed.users) ? parsed.users : [],
         customers: Array.isArray(parsed.customers) ? parsed.customers : [],
-        bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+        bookings: Array.isArray(parsed.bookings) ? parsed.bookings.map(normalizeBookingRecord) : [],
         settings: { ...defaultSettings, ...(parsed.settings || {}) },
       };
     } catch (err) {
@@ -124,6 +157,13 @@ function mapCustomerRow(r: Record<string, unknown>): Customer {
 }
 
 function mapBookingRow(r: Record<string, unknown>): Booking {
+  const { amount, advance_amount, paid_amount } = normalizeBookingAmounts({
+    amount: r.amount,
+    advance_amount: r.advance_amount,
+    paid_amount: r.paid_amount,
+    payment_status: r.payment_status,
+  });
+
   return {
     id: String(r.id),
     booking_id: String(r.booking_id),
@@ -132,7 +172,9 @@ function mapBookingRow(r: Record<string, unknown>): Booking {
     customer_phone: String(r.customer_phone),
     booking_date: String(r.booking_date),
     booking_type: String(r.booking_type),
-    amount: Number(r.amount),
+    amount,
+    advance_amount,
+    paid_amount,
     payment_status: String(r.payment_status) as Booking['payment_status'],
     payment_method: String(r.payment_method) as Booking['payment_method'],
     payment_reference: r.payment_reference ? String(r.payment_reference) : undefined,
@@ -197,6 +239,8 @@ async function ensurePostgresReady(sql: SqlClient): Promise<void> {
           booking_date TEXT NOT NULL,
           booking_type TEXT NOT NULL,
           amount INTEGER NOT NULL,
+          advance_amount INTEGER NOT NULL DEFAULT 0,
+          paid_amount INTEGER NOT NULL DEFAULT 0,
           payment_status TEXT NOT NULL,
           payment_method TEXT NOT NULL,
           payment_reference TEXT,
@@ -207,6 +251,17 @@ async function ensurePostgresReady(sql: SqlClient): Promise<void> {
           updated_at TEXT NOT NULL
         )
       `;
+      // Safe schema upgrade for existing databases created before advance_amount / paid_amount existed
+      await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS advance_amount INTEGER NOT NULL DEFAULT 0`;
+      await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS paid_amount INTEGER`;
+      await sql`
+        UPDATE bookings
+        SET paid_amount = CASE WHEN payment_status = 'PAID' THEN amount ELSE 0 END
+        WHERE paid_amount IS NULL
+      `;
+      await sql`ALTER TABLE bookings ALTER COLUMN paid_amount SET DEFAULT 0`;
+      await sql`ALTER TABLE bookings ALTER COLUMN paid_amount SET NOT NULL`;
+
       await sql`
         CREATE INDEX IF NOT EXISTS idx_bookings_date_status ON bookings (booking_date, booking_status)
       `;
@@ -281,13 +336,13 @@ async function ensurePostgresReady(sql: SqlClient): Promise<void> {
               await sql`
                 INSERT INTO bookings (
                   id, booking_id, customer_id, customer_name, customer_phone, booking_date,
-                  booking_type, amount, payment_status, payment_method, payment_reference,
+                  booking_type, amount, advance_amount, paid_amount, payment_status, payment_method, payment_reference,
                   booking_status, notes, secure_token, created_at, updated_at
                 ) VALUES (
                   ${b.id}, ${b.booking_id}, ${b.customer_id}, ${b.customer_name}, ${b.customer_phone},
-                  ${b.booking_date}, ${b.booking_type}, ${b.amount}, ${b.payment_status}, ${b.payment_method},
-                  ${b.payment_reference ?? null}, ${b.booking_status}, ${b.notes ?? ''},
-                  ${b.secure_token}, ${b.created_at}, ${b.updated_at}
+                  ${b.booking_date}, ${b.booking_type}, ${b.amount}, ${b.advance_amount}, ${b.paid_amount},
+                  ${b.payment_status}, ${b.payment_method}, ${b.payment_reference ?? null}, ${b.booking_status},
+                  ${b.notes ?? ''}, ${b.secure_token}, ${b.created_at}, ${b.updated_at}
                 )
                 ON CONFLICT (id) DO NOTHING
               `;
@@ -315,7 +370,11 @@ function readLocalJsonDb(): DatabaseSchema {
   }
   const raw = fs.readFileSync(DB_PATH, 'utf-8');
   try {
-    return JSON.parse(raw) as DatabaseSchema;
+    const parsed = JSON.parse(raw) as DatabaseSchema;
+    return {
+      ...parsed,
+      bookings: Array.isArray(parsed.bookings) ? parsed.bookings.map(normalizeBookingRecord) : [],
+    };
   } catch (err) {
     console.error('Failed to parse database file, recovering:', err);
     return { users: [], customers: [], bookings: [], settings: defaultSettings };
@@ -332,6 +391,34 @@ function writeLocalJsonDb(data: DatabaseSchema): void {
   fs.renameSync(tempPath, DB_PATH);
 }
 
+function recomputeLocalCustomerStats(db: DatabaseSchema, customerId: string, now: string): void {
+  const customer = db.customers.find((c) => c.id === customerId);
+  if (!customer) return;
+
+  const confirmedBookings = db.bookings.filter(
+    (b) => b.customer_id === customerId && b.booking_status === 'CONFIRMED'
+  );
+  customer.total_bookings = confirmedBookings.length;
+  customer.total_spent = confirmedBookings.reduce((sum, b) => sum + (b.paid_amount || 0), 0);
+  customer.updated_at = now;
+}
+
+async function recomputePostgresCustomerStats(sql: SqlClient, customerId: string, now: string): Promise<void> {
+  await sql`
+    UPDATE customers
+    SET total_bookings = COALESCE((
+          SELECT COUNT(*)::int FROM bookings
+          WHERE customer_id = ${customerId} AND booking_status = 'CONFIRMED'
+        ), 0),
+        total_spent = COALESCE((
+          SELECT SUM(paid_amount)::int FROM bookings
+          WHERE customer_id = ${customerId} AND booking_status = 'CONFIRMED'
+        ), 0),
+        updated_at = ${now}
+    WHERE id = ${customerId}
+  `;
+}
+
 export async function readDb(): Promise<DatabaseSchema> {
   const sql = getSqlClient();
   if (!sql) {
@@ -344,7 +431,7 @@ export async function readDb(): Promise<DatabaseSchema> {
     sql`SELECT id, name, phone, total_bookings, total_spent, created_at, updated_at FROM customers`,
     sql`
       SELECT id, booking_id, customer_id, customer_name, customer_phone, booking_date,
-             booking_type, amount, payment_status, payment_method, payment_reference,
+             booking_type, amount, advance_amount, paid_amount, payment_status, payment_method, payment_reference,
              booking_status, notes, secure_token, created_at, updated_at
       FROM bookings
     `,
@@ -467,7 +554,7 @@ export async function findBookingByIdOrCode(idOrCode: string): Promise<Booking |
   await ensurePostgresReady(sql);
   const rows = await sql`
     SELECT id, booking_id, customer_id, customer_name, customer_phone, booking_date,
-           booking_type, amount, payment_status, payment_method, payment_reference,
+           booking_type, amount, advance_amount, paid_amount, payment_status, payment_method, payment_reference,
            booking_status, notes, secure_token, created_at, updated_at
     FROM bookings
     WHERE id = ${trimmed} OR LOWER(booking_id) = ${lower}
@@ -533,6 +620,8 @@ export interface CreateBookingInput {
   booking_date: string;
   booking_type?: string;
   amount: number;
+  advance_amount?: number;
+  paid_amount?: number;
   payment_status: Booking['payment_status'];
   payment_method: Booking['payment_method'];
   payment_reference?: string;
@@ -549,10 +638,12 @@ export async function createBookingRecord(input: CreateBookingInput): Promise<Cr
   const cleanName = input.customer_name.trim();
   const cleanPhone = input.customer_phone;
   const bookingType = input.booking_type || 'Private Full-Day Booking';
-  const amount = Number(input.amount);
-  const isConfirmedPaid = input.booking_status === 'CONFIRMED' && input.payment_status === 'PAID';
-  const incrementBookings = input.booking_status === 'CONFIRMED' ? 1 : 0;
-  const incrementSpent = isConfirmedPaid ? amount : 0;
+  const { amount, advance_amount, paid_amount } = normalizeBookingAmounts({
+    amount: input.amount,
+    advance_amount: input.advance_amount,
+    paid_amount: input.paid_amount,
+    payment_status: input.payment_status,
+  });
   const secureToken = crypto.randomBytes(24).toString('hex');
   const bookingRowId = `bk_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
@@ -570,16 +661,14 @@ export async function createBookingRecord(input: CreateBookingInput): Promise<Cr
         id: `cust_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
         name: cleanName,
         phone: cleanPhone,
-        total_bookings: incrementBookings,
-        total_spent: incrementSpent,
+        total_bookings: 0,
+        total_spent: 0,
         created_at: now,
         updated_at: now,
       };
       db.customers.push(customer);
     } else {
       customer.name = cleanName;
-      customer.total_bookings += incrementBookings;
-      customer.total_spent += incrementSpent;
       customer.updated_at = now;
     }
 
@@ -593,6 +682,8 @@ export async function createBookingRecord(input: CreateBookingInput): Promise<Cr
       booking_date: input.booking_date,
       booking_type: bookingType,
       amount,
+      advance_amount,
+      paid_amount,
       payment_status: input.payment_status,
       payment_method: input.payment_method,
       ...(input.payment_reference ? { payment_reference: input.payment_reference } : {}),
@@ -604,6 +695,7 @@ export async function createBookingRecord(input: CreateBookingInput): Promise<Cr
     };
 
     db.bookings.push(newBooking);
+    recomputeLocalCustomerStats(db, customer.id, now);
     writeLocalJsonDb(db);
     return { status: 'created', booking: newBooking };
   }
@@ -639,28 +731,27 @@ export async function createBookingRecord(input: CreateBookingInput): Promise<Cr
         ? sql`
             UPDATE customers
             SET name = ${cleanName},
-                total_bookings = total_bookings + ${incrementBookings},
-                total_spent = total_spent + ${incrementSpent},
                 updated_at = ${now}
             WHERE id = ${customerId}
           `
         : sql`
             INSERT INTO customers (id, name, phone, total_bookings, total_spent, created_at, updated_at)
-            VALUES (${customerId}, ${cleanName}, ${cleanPhone}, ${incrementBookings}, ${incrementSpent}, ${now}, ${now})
+            VALUES (${customerId}, ${cleanName}, ${cleanPhone}, 0, 0, ${now}, ${now})
           `,
       sql`
         INSERT INTO bookings (
           id, booking_id, customer_id, customer_name, customer_phone, booking_date,
-          booking_type, amount, payment_status, payment_method, payment_reference,
+          booking_type, amount, advance_amount, paid_amount, payment_status, payment_method, payment_reference,
           booking_status, notes, secure_token, created_at, updated_at
         ) VALUES (
           ${bookingRowId}, ${bookingId}, ${customerId}, ${cleanName}, ${cleanPhone},
-          ${input.booking_date}, ${bookingType}, ${amount}, ${input.payment_status},
-          ${input.payment_method}, ${input.payment_reference ?? null}, ${input.booking_status},
-          ${input.notes ? String(input.notes).trim() : ''}, ${secureToken}, ${now}, ${now}
+          ${input.booking_date}, ${bookingType}, ${amount}, ${advance_amount}, ${paid_amount},
+          ${input.payment_status}, ${input.payment_method}, ${input.payment_reference ?? null},
+          ${input.booking_status}, ${input.notes ? String(input.notes).trim() : ''}, ${secureToken}, ${now}, ${now}
         )
       `,
     ]);
+    await recomputePostgresCustomerStats(sql, customerId, now);
   } catch (err: unknown) {
     const pgErr = err as { code?: string; constraint?: string };
     if (pgErr?.code === '23505' && pgErr?.constraint?.includes('one_confirmed_per_date')) {
@@ -678,6 +769,8 @@ export async function createBookingRecord(input: CreateBookingInput): Promise<Cr
     booking_date: input.booking_date,
     booking_type: bookingType,
     amount,
+    advance_amount,
+    paid_amount,
     payment_status: input.payment_status,
     payment_method: input.payment_method,
     ...(input.payment_reference ? { payment_reference: input.payment_reference } : {}),
@@ -689,6 +782,166 @@ export async function createBookingRecord(input: CreateBookingInput): Promise<Cr
   };
 
   return { status: 'created', booking: newBooking };
+}
+
+export interface UpdateBookingInput {
+  customer_name?: string;
+  customer_phone?: string;
+  booking_date?: string;
+  amount?: number;
+  advance_amount?: number;
+  paid_amount?: number;
+  payment_status?: Booking['payment_status'];
+  payment_method?: Booking['payment_method'];
+  payment_reference?: string;
+  booking_status?: Booking['booking_status'];
+  notes?: string;
+}
+
+export type UpdateBookingResult =
+  | { status: 'not_found' }
+  | { status: 'conflict' }
+  | { status: 'updated'; booking: Booking };
+
+export async function updateBookingById(
+  idOrCode: string,
+  input: UpdateBookingInput
+): Promise<UpdateBookingResult> {
+  const now = new Date().toISOString();
+  const sql = getSqlClient();
+
+  if (!sql) {
+    const db = readLocalJsonDb();
+    const index = db.bookings.findIndex(
+      (b) => b.id === idOrCode || b.booking_id.toLowerCase() === idOrCode.toLowerCase()
+    );
+    if (index === -1) return { status: 'not_found' };
+
+    const existing = db.bookings[index];
+    const nextDate = input.booking_date ?? existing.booking_date;
+    const nextStatus = input.booking_status ?? existing.booking_status;
+
+    if (nextStatus === 'CONFIRMED') {
+      const available = await isDateAvailable(nextDate, existing.id);
+      if (!available) return { status: 'conflict' };
+    }
+
+    const nextAmount =
+      input.amount !== undefined ? Math.max(0, Math.round(Number(input.amount))) : existing.amount;
+    const nextAdvance =
+      input.advance_amount !== undefined
+        ? Math.max(0, Math.round(Number(input.advance_amount)))
+        : existing.advance_amount;
+    const nextPaid =
+      input.paid_amount !== undefined
+        ? Math.max(0, Math.round(Number(input.paid_amount)))
+        : existing.paid_amount;
+
+    const updated: Booking = {
+      ...existing,
+      customer_name: input.customer_name !== undefined ? input.customer_name.trim() : existing.customer_name,
+      customer_phone: input.customer_phone !== undefined ? input.customer_phone : existing.customer_phone,
+      booking_date: nextDate,
+      amount: nextAmount,
+      advance_amount: nextAdvance,
+      paid_amount: nextPaid,
+      payment_status: input.payment_status ?? existing.payment_status,
+      payment_method: input.payment_method ?? existing.payment_method,
+      payment_reference:
+        input.payment_reference !== undefined
+          ? input.payment_reference.trim() || undefined
+          : existing.payment_reference,
+      booking_status: nextStatus,
+      notes: input.notes !== undefined ? input.notes.trim() : existing.notes,
+      updated_at: now,
+    };
+
+    db.bookings[index] = updated;
+    const customer = db.customers.find((c) => c.id === updated.customer_id);
+    if (customer) {
+      customer.name = updated.customer_name;
+      customer.phone = updated.customer_phone;
+    }
+    recomputeLocalCustomerStats(db, updated.customer_id, now);
+    writeLocalJsonDb(db);
+    return { status: 'updated', booking: updated };
+  }
+
+  await ensurePostgresReady(sql);
+  const existing = await findBookingByIdOrCode(idOrCode);
+  if (!existing) return { status: 'not_found' };
+
+  const nextDate = input.booking_date ?? existing.booking_date;
+  const nextStatus = input.booking_status ?? existing.booking_status;
+
+  if (nextStatus === 'CONFIRMED') {
+    const available = await isDateAvailable(nextDate, existing.id);
+    if (!available) return { status: 'conflict' };
+  }
+
+  const nextAmount =
+    input.amount !== undefined ? Math.max(0, Math.round(Number(input.amount))) : existing.amount;
+  const nextAdvance =
+    input.advance_amount !== undefined
+      ? Math.max(0, Math.round(Number(input.advance_amount)))
+      : existing.advance_amount;
+  const nextPaid =
+    input.paid_amount !== undefined
+      ? Math.max(0, Math.round(Number(input.paid_amount)))
+      : existing.paid_amount;
+
+  const updated: Booking = {
+    ...existing,
+    customer_name: input.customer_name !== undefined ? input.customer_name.trim() : existing.customer_name,
+    customer_phone: input.customer_phone !== undefined ? input.customer_phone : existing.customer_phone,
+    booking_date: nextDate,
+    amount: nextAmount,
+    advance_amount: nextAdvance,
+    paid_amount: nextPaid,
+    payment_status: input.payment_status ?? existing.payment_status,
+    payment_method: input.payment_method ?? existing.payment_method,
+    payment_reference:
+      input.payment_reference !== undefined
+        ? input.payment_reference.trim() || undefined
+        : existing.payment_reference,
+    booking_status: nextStatus,
+    notes: input.notes !== undefined ? input.notes.trim() : existing.notes,
+    updated_at: now,
+  };
+
+  try {
+    await sql`
+      UPDATE bookings
+      SET customer_name = ${updated.customer_name},
+          customer_phone = ${updated.customer_phone},
+          booking_date = ${updated.booking_date},
+          amount = ${updated.amount},
+          advance_amount = ${updated.advance_amount},
+          paid_amount = ${updated.paid_amount},
+          payment_status = ${updated.payment_status},
+          payment_method = ${updated.payment_method},
+          payment_reference = ${updated.payment_reference ?? null},
+          booking_status = ${updated.booking_status},
+          notes = ${updated.notes ?? ''},
+          updated_at = ${now}
+      WHERE id = ${existing.id}
+    `;
+    await sql`
+      UPDATE customers
+      SET name = ${updated.customer_name},
+          updated_at = ${now}
+      WHERE id = ${existing.customer_id}
+    `;
+    await recomputePostgresCustomerStats(sql, existing.customer_id, now);
+  } catch (err: unknown) {
+    const pgErr = err as { code?: string; constraint?: string };
+    if (pgErr?.code === '23505' && pgErr?.constraint?.includes('one_confirmed_per_date')) {
+      return { status: 'conflict' };
+    }
+    throw err;
+  }
+
+  return { status: 'updated', booking: updated };
 }
 
 export async function deleteBookingById(idOrCode: string): Promise<Booking | null> {
@@ -705,16 +958,7 @@ export async function deleteBookingById(idOrCode: string): Promise<Booking | nul
     const [deletedBooking] = db.bookings.splice(bookingIndex, 1);
 
     if (deletedBooking.customer_id) {
-      const customer = db.customers.find((c) => c.id === deletedBooking.customer_id);
-      if (customer) {
-        if (deletedBooking.booking_status === 'CONFIRMED') {
-          customer.total_bookings = Math.max(0, (customer.total_bookings || 1) - 1);
-        }
-        if (deletedBooking.booking_status === 'CONFIRMED' && deletedBooking.payment_status === 'PAID') {
-          customer.total_spent = Math.max(0, (customer.total_spent || deletedBooking.amount) - deletedBooking.amount);
-        }
-        customer.updated_at = now;
-      }
+      recomputeLocalCustomerStats(db, deletedBooking.customer_id, now);
     }
 
     writeLocalJsonDb(db);
@@ -725,22 +969,8 @@ export async function deleteBookingById(idOrCode: string): Promise<Booking | nul
   const existing = await findBookingByIdOrCode(idOrCode);
   if (!existing) return null;
 
-  const deductBookings = existing.booking_status === 'CONFIRMED' ? 1 : 0;
-  const deductSpent =
-    existing.booking_status === 'CONFIRMED' && existing.payment_status === 'PAID'
-      ? existing.amount
-      : 0;
-
-  await sql.transaction([
-    sql`DELETE FROM bookings WHERE id = ${existing.id}`,
-    sql`
-      UPDATE customers
-      SET total_bookings = GREATEST(0, total_bookings - ${deductBookings}),
-          total_spent = GREATEST(0, total_spent - ${deductSpent}),
-          updated_at = ${now}
-      WHERE id = ${existing.customer_id}
-    `,
-  ]);
+  await sql`DELETE FROM bookings WHERE id = ${existing.id}`;
+  await recomputePostgresCustomerStats(sql, existing.customer_id, now);
 
   return existing;
 }
@@ -756,18 +986,9 @@ export async function cancelBookingById(idOrCode: string): Promise<Booking | nul
     );
     if (!booking) return null;
 
-    const prevStatus = booking.booking_status;
     booking.booking_status = 'CANCELLED';
     booking.updated_at = now;
-
-    if (prevStatus === 'CONFIRMED' && booking.payment_status === 'PAID') {
-      const customer = db.customers.find((c) => c.id === booking.customer_id);
-      if (customer) {
-        customer.total_spent = Math.max(0, customer.total_spent - booking.amount);
-        customer.updated_at = now;
-      }
-    }
-
+    recomputeLocalCustomerStats(db, booking.customer_id, now);
     writeLocalJsonDb(db);
     return booking;
   }
@@ -776,24 +997,12 @@ export async function cancelBookingById(idOrCode: string): Promise<Booking | nul
   const existing = await findBookingByIdOrCode(idOrCode);
   if (!existing) return null;
 
-  const deductSpent =
-    existing.booking_status === 'CONFIRMED' && existing.payment_status === 'PAID'
-      ? existing.amount
-      : 0;
-
-  await sql.transaction([
-    sql`
-      UPDATE bookings
-      SET booking_status = 'CANCELLED', updated_at = ${now}
-      WHERE id = ${existing.id}
-    `,
-    sql`
-      UPDATE customers
-      SET total_spent = GREATEST(0, total_spent - ${deductSpent}),
-          updated_at = ${now}
-      WHERE id = ${existing.customer_id}
-    `,
-  ]);
+  await sql`
+    UPDATE bookings
+    SET booking_status = 'CANCELLED', updated_at = ${now}
+    WHERE id = ${existing.id}
+  `;
+  await recomputePostgresCustomerStats(sql, existing.customer_id, now);
 
   return {
     ...existing,
@@ -809,7 +1018,14 @@ export type ConfirmBookingResult =
 
 export async function confirmBookingById(
   idOrCode: string,
-  paymentReference: string
+  paymentReference: string,
+  overrides?: {
+    amount?: number;
+    advance_amount?: number;
+    paid_amount?: number;
+    payment_status?: Booking['payment_status'];
+    payment_method?: Booking['payment_method'];
+  }
 ): Promise<ConfirmBookingResult> {
   const now = new Date().toISOString();
   const sql = getSqlClient();
@@ -824,21 +1040,32 @@ export async function confirmBookingById(
     const available = await isDateAvailable(booking.booking_date, booking.id);
     if (!available) return { status: 'conflict' };
 
-    const wasConfirmed = booking.booking_status === 'CONFIRMED';
-    const wasPaid = booking.payment_status === 'PAID';
+    const nextAmount =
+      overrides?.amount !== undefined ? Math.max(0, Math.round(Number(overrides.amount))) : booking.amount;
+    const nextAdvance =
+      overrides?.advance_amount !== undefined
+        ? Math.max(0, Math.round(Number(overrides.advance_amount)))
+        : booking.advance_amount;
+    const nextPaid =
+      overrides?.paid_amount !== undefined
+        ? Math.max(0, Math.round(Number(overrides.paid_amount)))
+        : booking.paid_amount > 0
+          ? booking.paid_amount
+          : nextAmount;
+    const nextPayStatus: Booking['payment_status'] =
+      overrides?.payment_status ??
+      (nextPaid >= nextAmount && nextAmount > 0 ? 'PAID' : nextPaid > 0 ? 'PARTIAL' : 'PENDING');
 
     booking.booking_status = 'CONFIRMED';
-    booking.payment_status = 'PAID';
+    booking.amount = nextAmount;
+    booking.advance_amount = nextAdvance;
+    booking.paid_amount = nextPaid;
+    booking.payment_status = nextPayStatus;
+    if (overrides?.payment_method) booking.payment_method = overrides.payment_method;
     booking.payment_reference = paymentReference;
     booking.updated_at = now;
 
-    const customer = db.customers.find((c) => c.id === booking.customer_id);
-    if (customer) {
-      if (!wasConfirmed) customer.total_bookings += 1;
-      if (!(wasConfirmed && wasPaid)) customer.total_spent += booking.amount;
-      customer.updated_at = now;
-    }
-
+    recomputeLocalCustomerStats(db, booking.customer_id, now);
     writeLocalJsonDb(db);
     return { status: 'confirmed', booking };
   }
@@ -850,30 +1077,37 @@ export async function confirmBookingById(
   const available = await isDateAvailable(existing.booking_date, existing.id);
   if (!available) return { status: 'conflict' };
 
-  const addBookings = existing.booking_status === 'CONFIRMED' ? 0 : 1;
-  const addSpent =
-    existing.booking_status === 'CONFIRMED' && existing.payment_status === 'PAID'
-      ? 0
-      : existing.amount;
+  const nextAmount =
+    overrides?.amount !== undefined ? Math.max(0, Math.round(Number(overrides.amount))) : existing.amount;
+  const nextAdvance =
+    overrides?.advance_amount !== undefined
+      ? Math.max(0, Math.round(Number(overrides.advance_amount)))
+      : existing.advance_amount;
+  const nextPaid =
+    overrides?.paid_amount !== undefined
+      ? Math.max(0, Math.round(Number(overrides.paid_amount)))
+      : existing.paid_amount > 0
+        ? existing.paid_amount
+        : nextAmount;
+  const nextPayStatus: Booking['payment_status'] =
+    overrides?.payment_status ??
+    (nextPaid >= nextAmount && nextAmount > 0 ? 'PAID' : nextPaid > 0 ? 'PARTIAL' : 'PENDING');
+  const nextPayMethod = overrides?.payment_method ?? existing.payment_method;
 
   try {
-    await sql.transaction([
-      sql`
-        UPDATE bookings
-        SET booking_status = 'CONFIRMED',
-            payment_status = 'PAID',
-            payment_reference = ${paymentReference},
-            updated_at = ${now}
-        WHERE id = ${existing.id}
-      `,
-      sql`
-        UPDATE customers
-        SET total_bookings = total_bookings + ${addBookings},
-            total_spent = total_spent + ${addSpent},
-            updated_at = ${now}
-        WHERE id = ${existing.customer_id}
-      `,
-    ]);
+    await sql`
+      UPDATE bookings
+      SET booking_status = 'CONFIRMED',
+          amount = ${nextAmount},
+          advance_amount = ${nextAdvance},
+          paid_amount = ${nextPaid},
+          payment_status = ${nextPayStatus},
+          payment_method = ${nextPayMethod},
+          payment_reference = ${paymentReference},
+          updated_at = ${now}
+      WHERE id = ${existing.id}
+    `;
+    await recomputePostgresCustomerStats(sql, existing.customer_id, now);
   } catch (err: unknown) {
     const pgErr = err as { code?: string; constraint?: string };
     if (pgErr?.code === '23505' && pgErr?.constraint?.includes('one_confirmed_per_date')) {
@@ -887,7 +1121,11 @@ export async function confirmBookingById(
     booking: {
       ...existing,
       booking_status: 'CONFIRMED',
-      payment_status: 'PAID',
+      amount: nextAmount,
+      advance_amount: nextAdvance,
+      paid_amount: nextPaid,
+      payment_status: nextPayStatus,
+      payment_method: nextPayMethod,
       payment_reference: paymentReference,
       updated_at: now,
     },

@@ -1,5 +1,5 @@
 export type BookingStatus = 'CONFIRMED' | 'PENDING' | 'CANCELLED';
-export type PaymentStatus = 'PAID' | 'PENDING' | 'FAILED';
+export type PaymentStatus = 'PAID' | 'PARTIAL' | 'PENDING' | 'FAILED';
 export type PaymentMethod = 'UPI' | 'CASH' | 'BANK_TRANSFER';
 
 export interface User {
@@ -30,7 +30,9 @@ export interface Booking {
   customer_phone: string;
   booking_date: string; // YYYY-MM-DD
   booking_type: string; // "Private Full-Day Booking"
-  amount: number; // 3000
+  amount: number; // Total booking price (default 3000)
+  advance_amount: number; // Advance amount paid (default 0)
+  paid_amount: number; // Total amount paid so far (default 0 or amount if PAID)
   payment_status: PaymentStatus;
   payment_method: PaymentMethod;
   payment_reference?: string;

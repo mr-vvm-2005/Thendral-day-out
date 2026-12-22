@@ -179,11 +179,40 @@ export default function VerifyPage() {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
-                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Amount Paid</span>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Amount</span>
                   <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--primary-blue-dark)' }}>
-                    ₹{booking.amount.toLocaleString()} ({booking.payment_status})
+                    ₹{Number(booking.amount).toLocaleString()}
                   </span>
                 </div>
+
+                {Number(booking.advance_amount || 0) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Advance Paid</span>
+                    <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0284c7' }}>
+                      ₹{Number(booking.advance_amount).toLocaleString()}
+                    </span>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Amount Paid</span>
+                  <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#15803d' }}>
+                    ₹{(booking.paid_amount ?? (booking.payment_status === 'PAID' ? booking.amount : 0)).toLocaleString()} ({booking.payment_status})
+                  </span>
+                </div>
+
+                {(() => {
+                  const paid = booking.paid_amount ?? (booking.payment_status === 'PAID' ? booking.amount : 0);
+                  const bal = Math.max(0, Number(booking.amount) - Number(paid));
+                  return bal > 0 ? (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
+                      <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Balance Due</span>
+                      <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#d97706' }}>
+                        ₹{bal.toLocaleString()}
+                      </span>
+                    </div>
+                  ) : null;
+                })()}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Access</span>

@@ -60,6 +60,8 @@ export default function TicketPage() {
         customerName: ticketData.customer_name,
         bookingDate: ticketData.booking_date,
         amount: ticketData.amount,
+        advanceAmount: ticketData.advance_amount,
+        paidAmount: ticketData.paid_amount,
         bookingStatus: ticketData.booking_status,
         paymentStatus: ticketData.payment_status,
         paymentMethod: ticketData.payment_method,
@@ -257,7 +259,34 @@ export default function TicketPage() {
                 </div>
                 <div>
                   <span className="detail-label">PASS</span>
-                  <div className="detail-value" style={{ color: '#059669' }}>₹{ticketData.amount.toLocaleString()} Confirmed</div>
+                  {(() => {
+                    const paid =
+                      ticketData.paid_amount !== undefined
+                        ? Number(ticketData.paid_amount)
+                        : ticketData.payment_status === 'PAID'
+                          ? Number(ticketData.amount)
+                          : 0;
+                    const bal = Math.max(0, Number(ticketData.amount) - paid);
+                    if (paid >= Number(ticketData.amount) && Number(ticketData.amount) > 0) {
+                      return (
+                        <div className="detail-value" style={{ color: '#059669' }}>
+                          ₹{paid.toLocaleString()} Paid
+                        </div>
+                      );
+                    }
+                    if (paid > 0) {
+                      return (
+                        <div className="detail-value" style={{ color: '#d97706' }}>
+                          ₹{paid.toLocaleString()} Paid • Bal ₹{bal.toLocaleString()}
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="detail-value" style={{ color: '#d97706' }}>
+                        ₹{Number(ticketData.amount).toLocaleString()} Due
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
