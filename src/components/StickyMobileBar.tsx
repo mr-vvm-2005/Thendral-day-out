@@ -22,11 +22,12 @@ export default function StickyMobileBar({ onCheckAvailability, onBookNow }: Stic
         left: 0,
         right: 0,
         zIndex: 40,
-        backgroundColor: 'rgba(255, 255, 255, 0.98)',
-        backdropFilter: 'blur(12px)',
-        borderTop: '1px solid var(--border-light)',
-        padding: '8px clamp(6px, 2vw, 12px)',
-        boxShadow: '0 -4px 16px rgba(12, 74, 110, 0.08)',
+        backgroundColor: 'rgba(255, 255, 255, 0.96)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        borderTop: '1px solid rgba(7, 59, 58, 0.12)',
+        padding: '8px clamp(6px, 2vw, 12px) calc(8px + env(safe-area-inset-bottom, 0px))',
+        boxShadow: '0 -8px 24px rgba(7, 59, 58, 0.10)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -41,16 +42,16 @@ export default function StickyMobileBar({ onCheckAvailability, onBookNow }: Stic
           alignItems: 'center',
           justifyContent: 'center',
           padding: '6px 10px',
-          color: 'var(--primary-blue)',
-          fontSize: '0.74rem',
-          fontWeight: 800,
-          fontFamily: 'Fredoka, sans-serif',
+          color: 'var(--resort-deep)',
+          fontSize: '0.68rem',
+          fontWeight: 700,
           borderRadius: '10px',
           flex: '0 0 auto',
+          letterSpacing: '0.04em',
         }}
         aria-label="Call 8778038383"
       >
-        <Phone size={19} />
+        <Phone size={18} color="var(--resort-teal)" />
         <span>CALL</span>
       </a>
 
@@ -63,61 +64,63 @@ export default function StickyMobileBar({ onCheckAvailability, onBookNow }: Stic
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '6px 10px',
-          color: '#16a34a',
-          fontSize: '0.74rem',
-          fontWeight: 800,
-          fontFamily: 'Fredoka, sans-serif',
+          padding: '6px 8px',
+          color: '#167A44',
+          fontSize: '0.68rem',
+          fontWeight: 700,
           borderRadius: '10px',
           flex: '0 0 auto',
+          letterSpacing: '0.02em',
         }}
         aria-label="WhatsApp"
       >
-        <MessageCircle size={19} />
+        <MessageCircle size={18} />
         <span>WHATSAPP</span>
       </a>
 
       <button
+        type="button"
         onClick={onCheckAvailability}
         style={{
           flex: '1 1 auto',
-          backgroundColor: '#ffffff',
-          color: 'var(--primary-blue)',
-          border: '2px solid var(--primary-blue)',
+          backgroundColor: 'var(--resort-cream)',
+          color: 'var(--resort-deep)',
+          border: '1.5px solid rgba(7, 59, 58, 0.2)',
           borderRadius: 'var(--radius-full)',
-          padding: '10px 12px',
-          fontSize: '0.82rem',
-          fontWeight: 800,
-          fontFamily: 'Fredoka, sans-serif',
+          padding: '10px 10px',
+          fontSize: '0.78rem',
+          fontWeight: 700,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '5px',
+          whiteSpace: 'nowrap',
         }}
       >
-        <CalendarSearch size={15} />
+        <CalendarSearch size={14} color="var(--resort-teal)" />
         <span>CHECK DATES</span>
       </button>
 
       <button
+        type="button"
         onClick={onBookNow}
         style={{
           flex: '1 1 auto',
-          background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
-          color: '#ffffff',
+          background: 'linear-gradient(135deg, #087E83 0%, #073B3A 100%)',
+          color: '#FFFFFF',
           borderRadius: 'var(--radius-full)',
-          padding: '10px 14px',
-          fontSize: '0.85rem',
+          padding: '10px 12px',
+          fontSize: '0.8rem',
           fontWeight: 800,
-          fontFamily: 'Fredoka, sans-serif',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '6px',
-          boxShadow: '0 3px 12px rgba(22, 163, 74, 0.4)',
+          gap: '5px',
+          boxShadow: '0 6px 16px -4px rgba(7, 59, 58, 0.4)',
+          whiteSpace: 'nowrap',
         }}
       >
-        <CalendarCheck size={16} />
+        <CalendarCheck size={14} color="#55D6C2" />
         <span>BOOK ₹3K</span>
       </button>
 

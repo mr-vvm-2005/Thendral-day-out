@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import QuickPriceCheck from '@/components/QuickPriceCheck';
@@ -44,59 +45,65 @@ export default function HomePage() {
   };
 
   return (
-    <main>
+    <MotionConfig reducedMotion="user">
+      <a href="#main-content" className="skip-to-content">
+        Skip to main content
+      </a>
+
       {/* 1. Header */}
       <Header onOpenBooking={() => handleOpenBooking(null)} />
 
-      {/* 2. Hero with Floating Price Bubble & Badges */}
-      <Hero
-        onCheckAvailability={scrollToAvailability}
-        onBookNow={() => handleOpenBooking(null)}
-      />
+      <main id="main-content">
+        {/* 2. Hero with Promotional Price Card & Badges */}
+        <Hero
+          onCheckAvailability={scrollToAvailability}
+          onBookNow={() => handleOpenBooking(null)}
+        />
 
-      {/* 3. Quick Price & Date Availability Strip */}
-      <QuickPriceCheck
-        onCheckDate={(date) => handleOpenBooking(date)}
-        onOpenBooking={() => handleOpenBooking(null)}
-      />
+        {/* 3. Quick Price & Date Availability Strip */}
+        <QuickPriceCheck
+          onCheckDate={(date) => handleOpenBooking(date)}
+          onOpenBooking={() => handleOpenBooking(null)}
+        />
 
-      {/* 4. Quick Value Strip (ONE BOOKING. ONE DAY. YOUR PRIVATE PLACE.) */}
-      <TrustStrip />
+        {/* 4. Quick Value Strip */}
+        <TrustStrip />
 
-      {/* 5. About (A DAY MADE FOR YOUR PEOPLE) */}
-      <About />
+        {/* 5. About */}
+        <About />
 
-      {/* 6. Facilities (8 Unique Visuals - Zero Reused Images) */}
-      <Facilities />
+        {/* 6. Facilities (8 Amenities) */}
+        <Facilities />
 
-      {/* 7. Private Full-Day Experience (THE WHOLE PLACE. JUST FOR YOUR GROUP.) */}
-      <PrivateExperience onCheckDate={scrollToAvailability} />
+        {/* 7. Private Full-Day Experience */}
+        <PrivateExperience onCheckDate={scrollToAvailability} />
 
-      {/* 8. Birthday / Celebration (MAKE THEIR DAY EXTRA SPECIAL 🎉) */}
-      <Celebrations onCheckAvailability={scrollToAvailability} />
+        {/* 8. Birthday / Celebration */}
+        <Celebrations onCheckAvailability={scrollToAvailability} />
 
-      {/* 9. Fun Photo Gallery */}
-      <Gallery />
+        {/* 9. Photo Gallery */}
+        <Gallery />
 
-      {/* 10. How Booking Works (6-Step Visual Stepper) */}
-      <HowBookingWorks />
+        {/* 10. How Booking Works (6-Step Visual Timeline) */}
+        <HowBookingWorks />
 
-      {/* 11. Availability Calendar (PICK YOUR DAY) */}
-      <AvailabilitySection onSelectDate={handleSelectDateFromCalendar} />
+        {/* 11. Availability Calendar */}
+        <AvailabilitySection onSelectDate={handleSelectDateFromCalendar} />
 
-      {/* 12. FAQ Section */}
-      <FAQSection />
+        {/* 12. FAQ Section */}
+        <FAQSection />
 
-      {/* 13. Location (FIND US IN PANPOLI 📍 with Google Maps Link) */}
-      <LocationSection />
+        {/* 13. Location */}
+        <LocationSection />
 
-      {/* 14. Final Booking CTA (BOOK YOUR DAY OUT) */}
-      <FinalCTA
-        onCheckAvailability={scrollToAvailability}
-        onBookNow={() => handleOpenBooking(null)}
-      />
+        {/* 14. Final Booking CTA */}
+        <FinalCTA
+          onCheckAvailability={scrollToAvailability}
+          onBookNow={() => handleOpenBooking(null)}
+        />
+      </main>
 
-      {/* 15. Footer with MR.VVM Designer Credit */}
+      {/* 15. Footer */}
       <Footer />
 
       {/* Floating Instant WhatsApp Button */}
@@ -114,6 +121,6 @@ export default function HomePage() {
         onClose={() => setIsBookingOpen(false)}
         initialDate={selectedBookingDate}
       />
-    </main>
+    </MotionConfig>
   );
 }

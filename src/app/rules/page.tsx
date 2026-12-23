@@ -12,7 +12,7 @@ export const metadata = {
 export default function RulesPage() {
   const guidelines = [
     {
-      icon: <Clock size={24} color="var(--primary-blue)" />,
+      icon: <Clock size={22} color="var(--resort-teal)" />,
       title: 'Timings & Full-Day Access',
       details: [
         'Standard full-day access hours: 09:00 AM to 06:00 PM.',
@@ -21,7 +21,7 @@ export default function RulesPage() {
       ],
     },
     {
-      icon: <Waves size={24} color="var(--primary-blue-light)" />,
+      icon: <Waves size={22} color="var(--resort-teal)" />,
       title: 'Swimming Pool & Artificial Falls Safety',
       details: [
         'Proper swimming attire is recommended for pool hygiene and water quality.',
@@ -31,7 +31,7 @@ export default function RulesPage() {
       ],
     },
     {
-      icon: <Baby size={24} color="var(--accent-green)" />,
+      icon: <Baby size={22} color="var(--resort-deep)" />,
       title: 'Children Supervision',
       details: [
         'Children must be supervised by an accompanying adult at all times, especially in the swimming pools and playground.',
@@ -39,7 +39,7 @@ export default function RulesPage() {
       ],
     },
     {
-      icon: <Utensils size={24} color="var(--accent-yellow)" />,
+      icon: <Utensils size={22} color="#9E6A1C" />,
       title: 'Food, Beverages & Dining Area',
       details: [
         'Guests are welcome to bring their own prepared food, snacks, and refreshments.',
@@ -49,7 +49,7 @@ export default function RulesPage() {
       ],
     },
     {
-      icon: <Sparkles size={24} color="#7c3aed" />,
+      icon: <Sparkles size={22} color="var(--resort-teal)" />,
       title: 'Venue Cleanliness & Property Care',
       details: [
         'Waste bins are provided across the premises; please help keep our gardens and pool clean.',
@@ -59,11 +59,11 @@ export default function RulesPage() {
   ];
 
   return (
-    <main>
+    <>
       <Header />
-      <div style={{ backgroundColor: 'var(--bg-main)', minHeight: '80vh', padding: '60px 0' }}>
-        <div className="container" style={{ maxWidth: '840px' }}>
-          <div style={{ marginBottom: '24px' }}>
+      <main style={{ backgroundColor: 'var(--resort-cream)', minHeight: '80vh', padding: '56px 0' }}>
+        <div className="container" style={{ maxWidth: '860px' }}>
+          <div style={{ marginBottom: '20px' }}>
             <Link
               href="/"
               style={{
@@ -72,7 +72,7 @@ export default function RulesPage() {
                 gap: '8px',
                 fontSize: '0.9rem',
                 fontWeight: 700,
-                color: 'var(--primary-blue)',
+                color: 'var(--resort-teal)',
               }}
             >
               <ArrowLeft size={16} />
@@ -80,30 +80,36 @@ export default function RulesPage() {
             </Link>
           </div>
 
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '24px',
-            padding: '40px 32px',
-            border: '1px solid var(--border-light)',
-            boxShadow: 'var(--shadow-md)',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-              <div style={{
-                width: '44px',
-                height: '44px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--primary-blue-soft)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <ShieldAlert size={24} color="var(--primary-blue)" />
+          <article
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '26px',
+              padding: 'clamp(24px, 5vw, 44px)',
+              border: '1px solid var(--border-light)',
+              boxShadow: 'var(--shadow-md)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px', flexWrap: 'wrap' }}>
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  backgroundColor: 'var(--resort-mint-soft)',
+                  border: '1px solid rgba(8, 126, 131, 0.2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <ShieldAlert size={24} color="var(--resort-teal)" />
               </div>
               <div>
-                <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--primary-blue-dark)' }}>
+                <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.6rem, 3.5vw, 2.2rem)', fontWeight: 700, color: 'var(--resort-deep)' }}>
                   Venue Rules & Guidelines
                 </h1>
-                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
                   For a safe, comfortable, and memorable experience at Thendral Day Out.
                 </p>
               </div>
@@ -111,40 +117,42 @@ export default function RulesPage() {
 
             <hr style={{ border: 'none', borderTop: '1px solid var(--border-light)', margin: '24px 0' }} />
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '26px' }}>
               {guidelines.map((g, i) => (
-                <div key={i}>
+                <section key={i}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                     {g.icon}
-                    <h2 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--primary-blue-dark)' }}>
+                    <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.22rem', fontWeight: 700, color: 'var(--resort-deep)' }}>
                       {g.title}
                     </h2>
                   </div>
-                  <ul style={{ paddingLeft: '34px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <ul style={{ paddingLeft: '32px', display: 'flex', flexDirection: 'column', gap: '7px' }}>
                     {g.details.map((d, di) => (
-                      <li key={di} style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <li key={di} style={{ fontSize: '0.94rem', color: 'var(--text-secondary)', lineHeight: 1.62 }}>
                         {d}
                       </li>
                     ))}
                   </ul>
-                </div>
+                </section>
               ))}
             </div>
 
-            <div style={{
-              marginTop: '40px',
-              padding: '20px',
-              borderRadius: '16px',
-              backgroundColor: '#eff6ff',
-              border: '1px solid #bfdbfe',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '16px',
-            }}>
+            <div
+              style={{
+                marginTop: '38px',
+                padding: '22px',
+                borderRadius: '18px',
+                backgroundColor: 'var(--resort-cream)',
+                border: '1px solid var(--border-light)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '16px',
+              }}
+            >
               <div>
-                <div style={{ fontWeight: 700, color: 'var(--primary-blue-dark)' }}>
+                <div style={{ fontWeight: 700, color: 'var(--resort-deep)', fontFamily: 'var(--font-heading)', fontSize: '1.1rem' }}>
                   Questions or special assistance?
                 </div>
                 <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
@@ -153,19 +161,19 @@ export default function RulesPage() {
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 <a href="tel:8778038383" className="btn btn-primary btn-sm">
-                  <Phone size={16} />
+                  <Phone size={15} />
                   <span>Call 8778038383</span>
                 </a>
                 <a href="tel:7598611585" className="btn btn-outline btn-sm">
-                  <Phone size={16} />
+                  <Phone size={15} color="var(--resort-teal)" />
                   <span>Call 7598611585</span>
                 </a>
               </div>
             </div>
-          </div>
+          </article>
         </div>
-      </div>
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

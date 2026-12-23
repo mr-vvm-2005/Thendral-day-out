@@ -1,11 +1,41 @@
 import type { Metadata, Viewport } from 'next';
+import { Playfair_Display, Manrope, Outfit, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-playfair',
+  display: 'swap',
+});
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-manrope',
+  display: 'swap',
+});
+
+// Loaded for crisp digital ticket canvas rendering
+const outfit = Outfit({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-outfit',
+  display: 'swap',
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#0284c7',
+  themeColor: '#073B3A',
 };
 
 export const metadata: Metadata = {
@@ -178,7 +208,10 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${playfair.variable} ${manrope.variable} ${outfit.variable} ${jakarta.variable}`}
+    >
       <head>
         <meta name="google-site-verification" content="fWRteDfwIDh9Wxw_8wfTTsSnOL2NOfo2k26qEGtfjUA" />
         <link rel="icon" href="/images/logo.png" />

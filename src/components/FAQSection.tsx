@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { HelpCircle, ChevronDown } from 'lucide-react';
+import { Reveal, RESORT_EASE } from '@/components/MotionPrimitives';
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -42,9 +44,9 @@ export default function FAQSection() {
   ];
 
   return (
-    <section id="faq" className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+    <section id="faq" className="section-padding" style={{ backgroundColor: '#FFFFFF' }}>
       <div className="container">
-        <div className="section-header">
+        <Reveal className="section-header">
           <div className="section-eyebrow">
             <HelpCircle size={14} />
             <span>Frequently Asked Questions</span>
@@ -55,24 +57,30 @@ export default function FAQSection() {
           <p className="section-desc">
             Clear answers to common questions about your private day out booking.
           </p>
-        </div>
+        </Reveal>
 
-        <div style={{ maxWidth: '780px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
           {faqs.map((item, index) => {
             const isOpen = openIndex === index;
+            const panelId = `faq-panel-${index}`;
+            const btnId = `faq-trigger-${index}`;
+
             return (
               <div
                 key={index}
                 style={{
-                  backgroundColor: isOpen ? 'var(--bg-main)' : '#ffffff',
-                  border: '1px solid var(--border-light)',
-                  borderRadius: '16px',
+                  backgroundColor: isOpen ? 'var(--resort-cream)' : '#FFFFFF',
+                  border: isOpen ? '1px solid rgba(8, 126, 131, 0.3)' : '1px solid var(--border-light)',
+                  borderRadius: '18px',
                   marginBottom: '12px',
                   overflow: 'hidden',
-                  transition: 'background-color 0.2s ease',
+                  transition: 'background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease',
+                  boxShadow: isOpen ? 'var(--shadow-sm)' : 'none',
                 }}
               >
                 <button
+                  id={btnId}
+                  type="button"
                   onClick={() => setOpenIndex(isOpen ? null : index)}
                   style={{
                     width: '100%',
@@ -84,33 +92,63 @@ export default function FAQSection() {
                     gap: '16px',
                   }}
                   aria-expanded={isOpen}
+                  aria-controls={panelId}
                 >
-                  <span style={{
-                    fontSize: '1.05rem',
-                    fontWeight: 700,
-                    color: isOpen ? 'var(--primary-blue)' : 'var(--primary-blue-dark)',
-                  }}>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-heading)',
+                      fontSize: '1.14rem',
+                      fontWeight: 700,
+                      color: isOpen ? 'var(--resort-teal)' : 'var(--resort-deep)',
+                      lineHeight: 1.35,
+                    }}
+                  >
                     {item.q}
                   </span>
-                  <div style={{
-                    transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                    transition: 'transform 0.25s ease',
-                    color: 'var(--text-muted)',
-                  }}>
-                    <ChevronDown size={20} />
-                  </div>
+                  <motion.div
+                    animate={{ rotate: isOpen ? 180 : 0 }}
+                    transition={{ duration: 0.25, ease: RESORT_EASE }}
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '50%',
+                      backgroundColor: isOpen ? '#FFFFFF' : 'var(--resort-cream)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: isOpen ? 'var(--resort-teal)' : 'var(--resort-deep)',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <ChevronDown size={18} />
+                  </motion.div>
                 </button>
 
-                {isOpen && (
-                  <div style={{
-                    padding: '0 24px 20px 24px',
-                    fontSize: '0.95rem',
-                    color: 'var(--text-secondary)',
-                    lineHeight: 1.6,
-                  }}>
-                    {item.a}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={btnId}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: RESORT_EASE }}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      <div
+                        style={{
+                          padding: '0 24px 22px 24px',
+                          fontSize: '0.96rem',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 1.7,
+                        }}
+                      >
+                        {item.a}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}

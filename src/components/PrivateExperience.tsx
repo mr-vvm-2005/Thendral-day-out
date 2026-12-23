@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { CalendarSearch, Check, Lock, Sparkles, HeartHandshake, Waves, Flame } from 'lucide-react';
+import { CalendarSearch, Check, Lock, Flame } from 'lucide-react';
+import { Reveal, StaggerGroup, StaggerItem } from '@/components/MotionPrimitives';
 
 interface PrivateExperienceProps {
   onCheckDate: () => void;
@@ -19,213 +20,231 @@ export default function PrivateExperience({ onCheckDate }: PrivateExperienceProp
   ];
 
   return (
-    <section id="experience" className="section-padding" style={{
-      background: 'linear-gradient(135deg, #0284c7 0%, #0c4a6e 100%)',
-      color: '#ffffff',
-      position: 'relative',
-      overflow: 'hidden',
-    }}>
-      {/* Decorative Wave Divider at Top */}
-      <div className="wave-divider" style={{ position: 'absolute', top: 0, left: 0, right: 0, transform: 'rotate(180deg)' }}>
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" fill="#f8fafc">
-          <path d="M0,0 C150,90 350,-40 500,50 C650,140 900,10 1200,60 L1200,120 L0,120 Z" />
+    <section
+      id="experience"
+      className="section-padding"
+      style={{
+        background: 'linear-gradient(155deg, #073B3A 0%, #087E83 78%, #073B3A 100%)',
+        color: '#FFFFFF',
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      <div className="water-ambient" />
+
+      {/* Organic Wave Divider at Top */}
+      <div className="wave-divider" style={{ position: 'absolute', top: -1, left: 0, right: 0, transform: 'rotate(180deg)' }}>
+        <svg viewBox="0 0 1200 100" preserveAspectRatio="none" fill="#F4F1E8">
+          <path d="M0,45 C220,95 440,5 680,50 C900,90 1060,20 1200,48 L1200,100 L0,100 Z" />
         </svg>
       </div>
 
-      <div className="container" style={{ position: 'relative', zIndex: 2, paddingTop: '30px' }}>
-        <div style={{
-          maxWidth: '920px',
-          margin: '0 auto',
-          textAlign: 'center',
-        }}>
-          {/* Fun Eyebrow */}
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '8px 20px',
-            backgroundColor: 'rgba(255, 255, 255, 0.2)',
-            backdropFilter: 'blur(10px)',
-            borderRadius: 'var(--radius-full)',
-            border: '2px solid rgba(255, 255, 255, 0.35)',
-            fontSize: '0.95rem',
-            fontWeight: 800,
-            fontFamily: 'Fredoka, sans-serif',
-            color: '#fef08a',
-            marginBottom: '20px',
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-          }}>
-            <Lock size={17} />
-            <span>100% Exclusive Reservation</span>
-          </div>
-
-          <h2 style={{
-            fontFamily: 'Fredoka, sans-serif',
-            fontSize: 'clamp(2.4rem, 6vw, 4.4rem)',
-            fontWeight: 800,
-            color: '#ffffff',
-            lineHeight: 1.1,
-            marginBottom: '18px',
-            letterSpacing: '-0.01em',
-            textShadow: '0 4px 16px rgba(0,0,0,0.25)',
-          }}>
-            THE WHOLE PLACE. JUST FOR YOUR GROUP.
-          </h2>
-
-          <p style={{
-            fontSize: 'clamp(1.2rem, 3vw, 1.55rem)',
-            fontWeight: 600,
-            color: '#e0f2fe',
-            marginBottom: '36px',
-            lineHeight: 1.45,
-          }}>
-            Book one date and enjoy the entire venue exclusively with your family and friends. No crowds. No sharing. Just pure holiday joy!
-          </p>
-
-          {/* Perks Grid */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
-            gap: '14px',
-            maxWidth: '820px',
-            margin: '0 auto 40px auto',
-            textAlign: 'left',
-          }}>
-            {perks.map((p, idx) => (
-              <div
-                key={idx}
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                  backdropFilter: 'blur(8px)',
-                  padding: '12px 18px',
-                  borderRadius: '16px',
-                  border: '1.5px solid rgba(255, 255, 255, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  fontSize: '0.95rem',
-                  fontWeight: 600,
-                  color: '#ffffff',
-                }}
-              >
-                <div style={{
-                  width: '24px',
-                  height: '24px',
-                  borderRadius: '50%',
-                  backgroundColor: '#86efac',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  color: '#15803d',
-                }}>
-                  <Check size={16} strokeWidth={3} />
-                </div>
-                <span>{p}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Big Colorful Price Pill */}
-          <div style={{
-            display: 'inline-block',
-            backgroundColor: '#ffffff',
-            padding: 'clamp(18px, 4vw, 24px) clamp(16px, 4vw, 44px)',
-            borderRadius: '32px',
-            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
-            border: '4px solid #f59e0b',
-            marginBottom: '36px',
-            maxWidth: '100%',
-            boxSizing: 'border-box',
-          }}>
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              backgroundColor: '#dc2626',
-              color: '#ffffff',
-              padding: '4px 14px',
-              borderRadius: 'var(--radius-full)',
-              fontSize: '0.82rem',
-              fontWeight: 800,
-              fontFamily: 'Fredoka, sans-serif',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              marginBottom: '10px',
-            }}>
-              <Flame size={14} />
-              <span>OFFER IS GOING ON NOW • BOOK NOW!</span>
+      <div className="container" style={{ position: 'relative', zIndex: 2, paddingTop: '28px' }}>
+        <div style={{ maxWidth: '920px', margin: '0 auto', textAlign: 'center' }}>
+          <Reveal>
+            <div className="section-eyebrow section-eyebrow--light">
+              <Lock size={14} />
+              <span>100% Exclusive Reservation</span>
             </div>
 
-            <div style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'center',
-              gap: '14px',
-              flexWrap: 'wrap',
-            }}>
-              {/* Crossed out ₹5,000 */}
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{
-                  fontFamily: 'Fredoka, sans-serif',
-                  fontSize: 'clamp(1.6rem, 4vw, 2.3rem)',
-                  fontWeight: 700,
-                  color: '#94a3b8',
-                  textDecoration: 'line-through',
-                  textDecorationColor: '#ef4444',
-                  textDecorationThickness: '3px',
-                }}>
-                  ₹5,000
-                </span>
-                <span style={{
-                  backgroundColor: '#fee2e2',
-                  color: '#dc2626',
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
-                  padding: '3px 8px',
-                  borderRadius: '6px',
-                  fontFamily: 'Fredoka, sans-serif',
-                }}>
-                  40% OFF
-                </span>
-              </div>
-
-              {/* Offer price ₹3,000 */}
-              <div style={{
-                fontFamily: 'Fredoka, sans-serif',
-                fontSize: 'clamp(2.8rem, 6.5vw, 4.4rem)',
-                fontWeight: 800,
-                color: '#15803d',
-                lineHeight: 1,
-              }}>
-                ₹3,000 <span style={{ fontSize: '1.5rem', color: '#0284c7', fontWeight: 700 }}>/ FULL DAY</span>
-              </div>
-            </div>
-
-            <div style={{
-              fontSize: '0.92rem',
-              color: '#64748b',
-              marginTop: '10px',
-              fontWeight: 600,
-            }}>
-              One flat fee for your entire family & friends group • Entire private venue exclusively for you
-            </div>
-          </div>
-
-          <div>
-            <button
-              onClick={onCheckDate}
-              className="btn btn-sunny btn-lg"
+            <h2
               style={{
-                fontSize: '1.25rem',
-                padding: '20px 48px',
+                fontFamily: 'var(--font-heading)',
+                fontSize: 'clamp(2.2rem, 5.4vw, 4rem)',
+                fontWeight: 700,
+                color: '#FFFFFF',
+                lineHeight: 1.08,
+                marginBottom: '18px',
+                letterSpacing: '-0.02em',
               }}
             >
-              <CalendarSearch size={26} />
+              THE WHOLE PLACE. JUST FOR YOUR GROUP.
+            </h2>
+
+            <p
+              style={{
+                fontSize: 'clamp(1.05rem, 2.2vw, 1.28rem)',
+                fontWeight: 400,
+                color: 'rgba(244, 241, 232, 0.9)',
+                marginBottom: '40px',
+                lineHeight: 1.65,
+                maxWidth: '720px',
+                marginLeft: 'auto',
+                marginRight: 'auto',
+              }}
+            >
+              Book one date and enjoy the entire venue exclusively with your family and friends. No crowds. No sharing. Just pure holiday joy!
+            </p>
+          </Reveal>
+
+          {/* Perks Grid */}
+          <StaggerGroup
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+              gap: '14px',
+              maxWidth: '840px',
+              margin: '0 auto 44px auto',
+              textAlign: 'left',
+            }}
+          >
+            {perks.map((p, idx) => (
+              <StaggerItem key={idx}>
+                <div
+                  style={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.09)',
+                    backdropFilter: 'blur(10px)',
+                    padding: '14px 18px',
+                    borderRadius: '14px',
+                    border: '1px solid rgba(85, 214, 194, 0.28)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    fontSize: '0.94rem',
+                    fontWeight: 500,
+                    color: '#FFFFFF',
+                    height: '100%',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '24px',
+                      height: '24px',
+                      borderRadius: '50%',
+                      backgroundColor: '#55D6C2',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      color: '#073B3A',
+                    }}
+                  >
+                    <Check size={14} strokeWidth={3} />
+                  </div>
+                  <span>{p}</span>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerGroup>
+
+          {/* Luxury Exclusive Price Card */}
+          <Reveal delay={0.08}>
+            <div
+              style={{
+                display: 'inline-block',
+                backgroundColor: '#FFFFFF',
+                padding: 'clamp(22px, 4vw, 30px) clamp(20px, 4vw, 46px)',
+                borderRadius: '28px',
+                boxShadow: '0 24px 60px -12px rgba(4, 37, 36, 0.48)',
+                border: '1.5px solid rgba(85, 214, 194, 0.6)',
+                marginBottom: '36px',
+                maxWidth: '100%',
+              }}
+            >
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: '#073B3A',
+                  color: '#55D6C2',
+                  padding: '5px 15px',
+                  borderRadius: 'var(--radius-full)',
+                  fontSize: '0.75rem',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.07em',
+                  marginBottom: '14px',
+                }}
+              >
+                <Flame size={13} color="#55D6C2" />
+                <span>OFFER IS GOING ON NOW • BOOK NOW!</span>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  justifyContent: 'center',
+                  gap: '14px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <span
+                    style={{
+                      fontSize: 'clamp(1.45rem, 3.6vw, 2rem)',
+                      fontWeight: 600,
+                      color: '#7C9492',
+                      textDecoration: 'line-through',
+                      textDecorationColor: '#B8423A',
+                      textDecorationThickness: '2.5px',
+                    }}
+                  >
+                    ₹5,000
+                  </span>
+                  <span
+                    style={{
+                      backgroundColor: '#EBFBF8',
+                      color: '#073B3A',
+                      border: '1px solid rgba(85, 214, 194, 0.65)',
+                      fontSize: '0.74rem',
+                      fontWeight: 800,
+                      padding: '3px 9px',
+                      borderRadius: 'var(--radius-full)',
+                    }}
+                  >
+                    40% OFF
+                  </span>
+                </div>
+
+                <div
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: 'clamp(2.65rem, 6vw, 4rem)',
+                    fontWeight: 700,
+                    color: '#073B3A',
+                    lineHeight: 1,
+                  }}
+                >
+                  ₹3,000{' '}
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-body)',
+                      fontSize: 'clamp(1rem, 2.2vw, 1.25rem)',
+                      color: '#087E83',
+                      fontWeight: 800,
+                      letterSpacing: '0.05em',
+                    }}
+                  >
+                    / FULL DAY
+                  </span>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  fontSize: '0.9rem',
+                  color: 'var(--text-secondary)',
+                  marginTop: '12px',
+                  fontWeight: 500,
+                }}
+              >
+                One flat fee for your entire family & friends group • Entire private venue exclusively for you
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.14}>
+            <button
+              onClick={onCheckDate}
+              className="btn btn-mint btn-lg"
+              style={{ fontSize: '1.05rem', padding: '18px 40px' }}
+            >
+              <CalendarSearch size={22} />
               <span>CHECK YOUR DATE AVAILABILITY</span>
             </button>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

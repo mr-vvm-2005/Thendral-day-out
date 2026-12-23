@@ -482,7 +482,7 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F1E8' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--primary-blue-dark)' }}>
             Loading Thendral Day Out Admin Portal...
@@ -507,7 +507,7 @@ export default function AdminPage() {
   const overview = reportsData?.overview || {};
 
   return (
-    <div className="admin-layout-root" style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc', color: 'var(--text-primary)' }}>
+    <div className="admin-layout-root" style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#F4F1E8', color: 'var(--text-primary)' }}>
       {/* Mobile Top App Bar */}
       <div className="admin-mobile-topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -543,10 +543,10 @@ export default function AdminPage() {
               <Image src="/images/logo.png" alt="Logo" width={28} height={28} style={{ objectFit: 'contain' }} />
             </div>
             <div>
-              <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '0.95rem', fontWeight: 800, color: '#ffffff' }}>
+              <div style={{ fontFamily: 'var(--font-heading)', fontSize: '0.95rem', fontWeight: 700, color: '#ffffff' }}>
                 THENDRAL DAY OUT
               </div>
-              <div style={{ fontSize: '0.68rem', color: '#86efac', fontWeight: 700, textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.66rem', color: '#55D6C2', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                 Admin Portal
               </div>
             </div>
@@ -582,7 +582,7 @@ export default function AdminPage() {
         className={`admin-sidebar ${isMobileNavOpen ? 'mobile-open' : ''}`}
         style={{
           width: '260px',
-          backgroundColor: '#071d2f',
+          backgroundColor: '#073B3A',
           color: '#ffffff',
           display: 'flex',
           flexDirection: 'column',
@@ -606,10 +606,10 @@ export default function AdminPage() {
                 <Image src="/images/logo.png" alt="Logo" width={40} height={40} style={{ objectFit: 'contain' }} />
               </div>
               <div>
-                <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.1rem', fontWeight: 800 }}>
+                <div style={{ fontFamily: 'var(--font-heading)', fontSize: '1.1rem', fontWeight: 700 }}>
                   THENDRAL DAY OUT
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#86efac', fontWeight: 700, textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.68rem', color: '#55D6C2', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                   Admin Portal
                 </div>
               </div>
@@ -806,7 +806,7 @@ export default function AdminPage() {
                 <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                   Upcoming Bookings
                 </div>
-                <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0284c7', marginTop: '4px' }}>
+                <div style={{ fontSize: '2rem', fontWeight: 800, color: '#087E83', marginTop: '4px' }}>
                   {overview.upcomingCount || 0}
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
@@ -1182,7 +1182,7 @@ export default function AdminPage() {
                         borderRadius: '8px',
                         fontSize: '0.82rem',
                         fontWeight: 700,
-                        backgroundColor: statusFilter === st ? 'var(--primary-blue)' : '#f1f5f9',
+                        backgroundColor: statusFilter === st ? 'var(--resort-deep)' : '#F4F1E8',
                         color: statusFilter === st ? '#ffffff' : 'var(--text-secondary)',
                       }}
                     >
@@ -1267,7 +1267,7 @@ export default function AdminPage() {
                         b.payment_status === 'PAID'
                           ? '#15803d'
                           : b.payment_status === 'PARTIAL'
-                            ? '#0369a1'
+                            ? '#087E83'
                             : b.payment_status === 'FAILED'
                               ? '#dc2626'
                               : '#b45309';
@@ -1965,7 +1965,7 @@ export default function AdminPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-muted)' }}>Advance Amount:</span>
-                  <span style={{ fontWeight: 700, color: '#0284c7' }}>₹{(selectedBookingForDetails.advance_amount ?? 0).toLocaleString()}</span>
+                  <span style={{ fontWeight: 700, color: '#087E83' }}>₹{(selectedBookingForDetails.advance_amount ?? 0).toLocaleString()}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-muted)' }}>Paid Amount:</span>
@@ -2242,7 +2242,7 @@ export default function AdminPage() {
                 flexDirection: 'column',
                 alignItems: 'center',
                 gap: '16px',
-                backgroundColor: '#f1f5f9',
+                backgroundColor: '#F4F1E8',
               }}>
                 {generatingTicket && (
                   <div style={{ padding: '60px 20px', textAlign: 'center' }}>
@@ -2748,7 +2748,7 @@ export default function AdminPage() {
             position: sticky;
             top: 0;
             z-index: 50;
-            background-color: #071d2f;
+            background-color: #073B3A;
             color: #ffffff;
             padding: 12px 16px;
             align-items: center;

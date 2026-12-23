@@ -17,7 +17,7 @@ export default function FloatingWhatsApp() {
       aria-label="Chat with Thendral Day Out on WhatsApp"
       title="Chat with us on WhatsApp"
     >
-      <MessageCircle size={32} />
+      <MessageCircle size={28} />
     </a>
   );
 }

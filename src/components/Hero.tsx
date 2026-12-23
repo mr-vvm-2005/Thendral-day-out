@@ -1,8 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Image from 'next/image';
-import { CalendarSearch, CalendarCheck, Phone, MessageCircle, MapPin, Sparkles, CheckCircle2, Flame, Tag } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import {
+  CalendarSearch,
+  CalendarCheck,
+  Phone,
+  MessageCircle,
+  MapPin,
+  CheckCircle2,
+  Flame,
+} from 'lucide-react';
+import { RESORT_EASE } from '@/components/MotionPrimitives';
 
 interface HeroProps {
   onCheckAvailability: () => void;
@@ -10,319 +20,402 @@ interface HeroProps {
 }
 
 export default function Hero({ onCheckAvailability, onBookNow }: HeroProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
+
   const whatsappUrl =
     'https://wa.me/918778038383?text=' +
-    encodeURIComponent('Hello Thendral Day Out, I would like to enquire about a private full-day booking. My preferred date is ______');
+    encodeURIComponent(
+      'Hello Thendral Day Out, I would like to enquire about a private full-day booking. My preferred date is ______'
+    );
+
+  const badges = [
+    { icon: '💦', label: 'Swimming Pool & Falls' },
+    { icon: '👨‍👩‍👧‍👦', label: 'Family & Friends Fun' },
+    { icon: '🎉', label: 'Birthday Celebrations' },
+    { icon: '🌿', label: 'Tropical Garden Space' },
+  ];
 
   return (
-    <section style={{
-      position: 'relative',
-      overflow: 'hidden',
-      background: 'linear-gradient(180deg, #0284c7 0%, #0369a1 45%, #0f766e 100%)',
-      color: '#ffffff',
-      paddingTop: '60px',
-      paddingBottom: '120px',
-    }}>
-      {/* Real Venue Swimming Pool Backdrop */}
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: 1,
-        opacity: 0.38,
-      }}>
+    <section
+      ref={sectionRef}
+      style={{
+        position: 'relative',
+        overflow: 'hidden',
+        background: 'linear-gradient(165deg, #073B3A 0%, #087E83 62%, #073B3A 100%)',
+        color: '#FFFFFF',
+        paddingTop: 'clamp(48px, 6vw, 76px)',
+        paddingBottom: 'clamp(96px, 10vw, 134px)',
+      }}
+    >
+      {/* Real Venue Swimming Pool Backdrop with subtle scroll parallax */}
+      <motion.div
+        style={{
+          position: 'absolute',
+          inset: '-6% 0',
+          zIndex: 1,
+          y: bgY,
+          scale: bgScale,
+          opacity: 0.42,
+        }}
+      >
         <Image
           src="/images/pool-main.jpg"
           alt="Thendral Day Out Swimming Pool in Panpoli Tenkasi"
           fill
           priority
-          style={{ objectFit: 'cover', objectPosition: 'center 40%' }}
+          style={{ objectFit: 'cover', objectPosition: 'center 42%' }}
         />
-      </div>
+      </motion.div>
 
-      {/* Sunny Tropical Ambient Light & Vignette Overlay */}
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: 2,
-        background: 'radial-gradient(circle at 50% 20%, rgba(254, 240, 138, 0.22) 0%, rgba(2, 132, 199, 0.75) 50%, rgba(3, 72, 112, 0.92) 100%)',
-      }} />
+      {/* Deep Luxury Tropical Gradient & Soft Water Glow Overlay */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 2,
+          background:
+            'radial-gradient(ellipse 70% 55% at 50% 25%, rgba(85, 214, 194, 0.22) 0%, rgba(8, 126, 131, 0.52) 48%, rgba(7, 59, 58, 0.90) 100%)',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 2,
+          background:
+            'linear-gradient(180deg, rgba(4, 37, 36, 0.45) 0%, rgba(7, 59, 58, 0.2) 40%, rgba(4, 37, 36, 0.72) 100%)',
+        }}
+      />
 
       <div className="container" style={{ position: 'relative', zIndex: 3 }}>
-        {/* Floating Badges Strip across top */}
-        <div style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '12px',
-          marginBottom: '28px',
-        }}>
-          <div className="floating-badge" style={{ color: 'var(--primary-blue-dark)' }}>
-            <span>💦</span> Swimming Pool & Falls
-          </div>
-          <div className="floating-badge" style={{ color: 'var(--primary-blue-dark)' }}>
-            <span>👨‍👩‍👧‍👦</span> Family & Friends Fun
-          </div>
-          <div className="floating-badge" style={{ color: 'var(--primary-blue-dark)' }}>
-            <span>🎉</span> Birthday Celebrations
-          </div>
-          <div className="floating-badge" style={{ color: 'var(--primary-blue-dark)' }}>
-            <span>🌿</span> Tropical Garden Space
-          </div>
-        </div>
-
-        <div style={{
-          maxWidth: '960px',
-          margin: '0 auto',
-          textAlign: 'center',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}>
-          {/* Location Badge */}
-          <div style={{
-            display: 'inline-flex',
+        {/* Highlight Badges Strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: RESORT_EASE }}
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
-            gap: '8px',
-            padding: '8px 20px',
-            backgroundColor: 'rgba(255, 255, 255, 0.2)',
-            backdropFilter: 'blur(10px)',
-            borderRadius: 'var(--radius-full)',
-            border: '1.5px solid rgba(255, 255, 255, 0.35)',
-            fontSize: '0.92rem',
-            color: '#fef08a',
-            marginBottom: '16px',
-            fontWeight: 700,
-            fontFamily: 'Fredoka, sans-serif',
-          }}>
-            <MapPin size={17} color="#fef08a" />
-            <span>📍 Panpoli, Tenkasi • Near Panpoli Thaika Bus Stop</span>
-          </div>
+            justifyContent: 'center',
+            gap: '10px',
+            marginBottom: '28px',
+          }}
+        >
+          {badges.map((b) => (
+            <div key={b.label} className="floating-badge">
+              <span>{b.icon}</span>
+              <span>{b.label}</span>
+            </div>
+          ))}
+        </motion.div>
 
-          {/* Hierarchy */}
-          <div style={{ marginBottom: '6px' }}>
-            <span style={{
-              fontSize: '1rem',
-              fontWeight: 800,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              color: '#86efac',
-              fontFamily: 'Fredoka, sans-serif',
-            }}>
-              by THENDRAL GROUPS
-            </span>
-          </div>
-
-          <h1 style={{
-            fontFamily: 'Fredoka, Outfit, sans-serif',
-            fontSize: 'clamp(2.8rem, 7vw, 5rem)',
-            fontWeight: 800,
-            lineHeight: 1.05,
-            color: '#ffffff',
-            letterSpacing: '-0.02em',
-            marginBottom: '10px',
-            textShadow: '0 4px 18px rgba(0, 0, 0, 0.35)',
-          }}>
-            THENDRAL DAY OUT
-          </h1>
-
-          {/* Tagline */}
-          <p style={{
-            fontFamily: 'Fredoka, Outfit, sans-serif',
-            fontSize: 'clamp(1.2rem, 3.2vw, 1.65rem)',
-            fontWeight: 600,
-            color: '#fef08a',
-            letterSpacing: '0.04em',
-            marginBottom: '20px',
-            textShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
-          }}>
-            Swim • Play • Celebrate • Make Memories
-          </p>
-
-          <h2 style={{
-            fontFamily: 'Fredoka, sans-serif',
-            fontSize: 'clamp(1.6rem, 4vw, 2.35rem)',
-            fontWeight: 700,
-            color: '#ffffff',
-            marginBottom: '10px',
-            textShadow: '0 2px 10px rgba(0, 0, 0, 0.3)',
-          }}>
-            Your Private Day Out Starts Here.
-          </h2>
-
-          <p style={{
-            fontSize: 'clamp(1.15rem, 2.6vw, 1.35rem)',
-            fontWeight: 600,
-            color: '#e0f2fe',
-            marginBottom: '36px',
-            maxWidth: '720px',
-          }}>
-            One booking. One day. Your entire place.
-          </p>
-
-          {/* GIANT FLOATING PRICE BUBBLE (Wonderla Energy / High Visibility) */}
-          <div className="hero-price-bubble" style={{ marginBottom: '36px' }}>
-            <div style={{
+        <div
+          style={{
+            maxWidth: '940px',
+            margin: '0 auto',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+          }}
+        >
+          {/* Location Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: RESORT_EASE }}
+            style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              backgroundColor: '#dc2626',
-              color: '#ffffff',
-              padding: '6px 18px',
+              gap: '8px',
+              padding: '8px 18px',
+              backgroundColor: 'rgba(4, 37, 36, 0.42)',
+              backdropFilter: 'blur(10px)',
               borderRadius: 'var(--radius-full)',
-              fontSize: '0.88rem',
-              fontWeight: 800,
-              fontFamily: 'Fredoka, sans-serif',
+              border: '1px solid rgba(85, 214, 194, 0.35)',
+              fontSize: '0.86rem',
+              color: '#F4F1E8',
+              marginBottom: '18px',
+              fontWeight: 600,
+              letterSpacing: '0.02em',
+            }}
+          >
+            <MapPin size={15} color="#55D6C2" />
+            <span>📍 Panpoli, Tenkasi • Near Panpoli Thaika Bus Stop</span>
+          </motion.div>
+
+          {/* Brand Hierarchy */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.14, ease: RESORT_EASE }}
+            style={{ marginBottom: '8px' }}
+          >
+            <span
+              style={{
+                fontSize: '0.84rem',
+                fontWeight: 700,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                color: '#55D6C2',
+              }}
+            >
+              by THENDRAL GROUPS
+            </span>
+          </motion.div>
+
+          {/* Hero Main Title */}
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.2, ease: RESORT_EASE }}
+            style={{
+              fontFamily: 'var(--font-heading)',
+              fontSize: 'clamp(2.55rem, 6.8vw, 4.9rem)',
+              fontWeight: 700,
+              lineHeight: 1.04,
+              color: '#FFFFFF',
+              letterSpacing: '-0.02em',
+              marginBottom: '14px',
+              textShadow: '0 8px 28px rgba(4, 37, 36, 0.45)',
+            }}
+          >
+            THENDRAL DAY OUT
+          </motion.h1>
+
+          {/* Tagline */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.26, ease: RESORT_EASE }}
+            style={{
+              fontSize: 'clamp(1rem, 2.4vw, 1.24rem)',
+              fontWeight: 600,
+              color: '#55D6C2',
+              letterSpacing: '0.12em',
               textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              marginBottom: '10px',
-              boxShadow: '0 4px 14px rgba(220, 38, 38, 0.4)',
-            }}>
-              <Flame size={16} />
+              marginBottom: '18px',
+            }}
+          >
+            Swim • Play • Celebrate • Make Memories
+          </motion.p>
+
+          <motion.h2
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.32, ease: RESORT_EASE }}
+            style={{
+              fontFamily: 'var(--font-heading)',
+              fontSize: 'clamp(1.45rem, 3.6vw, 2.25rem)',
+              fontWeight: 600,
+              color: '#F4F1E8',
+              marginBottom: '8px',
+              lineHeight: 1.2,
+            }}
+          >
+            Your Private Day Out Starts Here.
+          </motion.h2>
+
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.36, ease: RESORT_EASE }}
+            style={{
+              fontSize: 'clamp(1rem, 2vw, 1.18rem)',
+              fontWeight: 400,
+              color: 'rgba(244, 241, 232, 0.88)',
+              marginBottom: '34px',
+              maxWidth: '640px',
+            }}
+          >
+            One booking. One day. Your entire place.
+          </motion.p>
+
+          {/* Promotional Luxury Price Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.42, ease: RESORT_EASE }}
+            className="hero-price-bubble"
+            style={{ marginBottom: '32px' }}
+          >
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: '#073B3A',
+                color: '#55D6C2',
+                padding: '6px 16px',
+                borderRadius: 'var(--radius-full)',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                marginBottom: '14px',
+              }}
+            >
+              <Flame size={14} color="#55D6C2" />
               <span>🔥 OFFER IS GOING ON NOW! BOOK NOW!</span>
             </div>
 
-            <div style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'center',
-              gap: '14px',
-              flexWrap: 'wrap',
-            }}>
-              {/* Crossed out ₹5,000 */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'center',
+                gap: '14px',
+                flexWrap: 'wrap',
+              }}
+            >
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{
-                  fontFamily: 'Fredoka, sans-serif',
-                  fontSize: 'clamp(1.8rem, 4.5vw, 2.6rem)',
-                  fontWeight: 700,
-                  color: '#94a3b8',
-                  textDecoration: 'line-through',
-                  textDecorationColor: '#ef4444',
-                  textDecorationThickness: '3.5px',
-                  lineHeight: 1,
-                }}>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 'clamp(1.5rem, 3.8vw, 2.1rem)',
+                    fontWeight: 600,
+                    color: '#7C9492',
+                    textDecoration: 'line-through',
+                    textDecorationColor: '#B8423A',
+                    textDecorationThickness: '2.5px',
+                    lineHeight: 1,
+                  }}
+                >
                   ₹5,000
                 </span>
-                <span style={{
-                  backgroundColor: '#fee2e2',
-                  color: '#dc2626',
-                  fontSize: '0.82rem',
-                  fontWeight: 800,
-                  padding: '4px 10px',
-                  borderRadius: '8px',
-                  fontFamily: 'Fredoka, sans-serif',
-                  letterSpacing: '0.02em',
-                }}>
+                <span
+                  style={{
+                    backgroundColor: '#EBFBF8',
+                    color: '#073B3A',
+                    border: '1px solid rgba(85, 214, 194, 0.7)',
+                    fontSize: '0.74rem',
+                    fontWeight: 800,
+                    padding: '4px 10px',
+                    borderRadius: 'var(--radius-full)',
+                    letterSpacing: '0.03em',
+                  }}
+                >
                   SAVE ₹2,000 (40% OFF)
                 </span>
               </div>
 
-              {/* Offer price ₹3,000 */}
               <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: '8px' }}>
-                <span style={{
-                  fontFamily: 'Fredoka, sans-serif',
-                  fontSize: 'clamp(3.2rem, 7.5vw, 4.6rem)',
-                  fontWeight: 800,
-                  color: '#15803d',
-                  lineHeight: 1,
-                  letterSpacing: '-0.02em',
-                }}>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: 'clamp(2.85rem, 6.8vw, 4.2rem)',
+                    fontWeight: 700,
+                    color: '#073B3A',
+                    lineHeight: 1,
+                    letterSpacing: '-0.02em',
+                  }}
+                >
                   ₹3,000
                 </span>
-                <span style={{
-                  fontFamily: 'Fredoka, sans-serif',
-                  fontSize: 'clamp(1.3rem, 3vw, 1.8rem)',
-                  fontWeight: 700,
-                  color: '#0284c7',
-                  textTransform: 'uppercase',
-                }}>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 'clamp(1rem, 2.2vw, 1.25rem)',
+                    fontWeight: 800,
+                    color: '#087E83',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                  }}
+                >
                   / FULL DAY
                 </span>
               </div>
             </div>
 
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              color: '#475569',
-              fontSize: '0.92rem',
-              fontWeight: 700,
-              marginTop: '6px',
-            }}>
-              <CheckCircle2 size={16} color="#15803d" />
-              <span>Private booking • Entire place exclusively for your group</span>
-            </div>
-          </div>
-
-          {/* PRIMARY CTAs */}
-          <div style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '16px',
-            marginBottom: '28px',
-            width: '100%',
-          }}>
-            <button
-              onClick={onCheckAvailability}
-              className="btn btn-sunny btn-lg"
+            <div
               style={{
-                flex: '1 1 240px',
-                maxWidth: '300px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                color: 'var(--text-secondary)',
+                fontSize: '0.88rem',
+                fontWeight: 600,
+                marginTop: '10px',
               }}
             >
-              <CalendarSearch size={24} />
+              <CheckCircle2 size={15} color="#087E83" />
+              <span>Private booking • Entire place exclusively for your group</span>
+            </div>
+          </motion.div>
+
+          {/* Primary CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.48, ease: RESORT_EASE }}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '14px',
+              marginBottom: '22px',
+              width: '100%',
+            }}
+          >
+            <button
+              onClick={onCheckAvailability}
+              className="btn btn-mint btn-lg"
+              style={{ flex: '1 1 230px', maxWidth: '285px' }}
+            >
+              <CalendarSearch size={20} />
               <span>CHECK AVAILABILITY</span>
             </button>
 
             <button
               onClick={onBookNow}
-              className="btn btn-primary btn-lg"
+              className="btn btn-secondary btn-lg"
               style={{
-                flex: '1 1 240px',
-                maxWidth: '300px',
+                flex: '1 1 230px',
+                maxWidth: '285px',
+                borderColor: 'rgba(85, 214, 194, 0.45)',
               }}
             >
-              <CalendarCheck size={24} />
+              <CalendarCheck size={20} />
               <span>BOOK NOW</span>
             </button>
-          </div>
+          </motion.div>
 
-          {/* SECONDARY CONTACT BUTTONS */}
-          <div style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '14px',
-          }}>
+          {/* Secondary Contact Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.54, ease: RESORT_EASE }}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '10px',
+            }}
+          >
             <a
               href="tel:8778038383"
-              className="btn btn-outline"
-              style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                color: 'var(--primary-blue-dark)',
-                padding: '12px 22px',
-                fontSize: '0.96rem',
-              }}
+              className="btn btn-ghost-light btn-sm"
+              style={{ padding: '11px 20px' }}
             >
-              <Phone size={18} color="var(--primary-blue)" />
+              <Phone size={15} color="#55D6C2" />
               <span>CALL: 8778038383</span>
             </a>
 
             <a
               href="tel:7598611585"
-              className="btn btn-outline"
-              style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                color: 'var(--primary-blue-dark)',
-                padding: '12px 22px',
-                fontSize: '0.96rem',
-              }}
+              className="btn btn-ghost-light btn-sm"
+              style={{ padding: '11px 20px' }}
             >
-              <Phone size={18} color="var(--primary-blue)" />
+              <Phone size={15} color="#55D6C2" />
               <span>CALL: 7598611585</span>
             </a>
 
@@ -330,24 +423,20 @@ export default function Hero({ onCheckAvailability, onBookNow }: HeroProps) {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-whatsapp"
-              style={{
-                padding: '12px 24px',
-                fontSize: '1rem',
-              }}
+              className="btn btn-whatsapp btn-sm"
+              style={{ padding: '11px 22px' }}
             >
-              <MessageCircle size={18} />
+              <MessageCircle size={16} />
               <span>WHATSAPP US</span>
             </a>
-          </div>
-
+          </motion.div>
         </div>
       </div>
 
-      {/* Decorative Wave Divider at the bottom of hero */}
-      <div className="wave-divider" style={{ position: 'absolute', bottom: 0, left: 0, right: 0 }}>
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" fill="#f0f9ff">
-          <path d="M0,0 C150,90 350,-40 500,50 C650,140 900,10 1200,60 L1200,120 L0,120 Z" />
+      {/* Organic Wave Transition into Cream Surface */}
+      <div className="wave-divider" style={{ position: 'absolute', bottom: -1, left: 0, right: 0, zIndex: 4 }}>
+        <svg viewBox="0 0 1200 100" preserveAspectRatio="none" fill="#F4F1E8">
+          <path d="M0,45 C220,95 440,5 680,50 C900,90 1060,20 1200,48 L1200,100 L0,100 Z" />
         </svg>
       </div>
     </section>

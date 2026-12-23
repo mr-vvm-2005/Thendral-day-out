@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { MapPin, Phone, MessageCircle, Navigation, Clock, Sparkles } from 'lucide-react';
+import { MapPin, Phone, MessageCircle, Navigation, Clock } from 'lucide-react';
+import { Reveal } from '@/components/MotionPrimitives';
 
 export default function LocationSection() {
   const googleMapsUrl = 'https://maps.app.goo.gl/Ka1aie81ZXqbWSN89';
@@ -10,14 +11,18 @@ export default function LocationSection() {
     encodeURIComponent('Hello Thendral Day Out, I would like to get directions and check availability for a day out.');
 
   return (
-    <section id="location" className="section-padding" style={{
-      backgroundColor: '#f8fafc',
-      position: 'relative',
-    }}>
+    <section
+      id="location"
+      className="section-padding"
+      style={{
+        backgroundColor: 'var(--resort-cream)',
+        position: 'relative',
+      }}
+    >
       <div className="container">
-        <div className="section-header">
-          <div className="fun-eyebrow">
-            <MapPin size={16} />
+        <Reveal className="section-header">
+          <div className="section-eyebrow">
+            <MapPin size={14} />
             <span>Panpoli, Tenkasi Destination</span>
           </div>
           <h2 className="section-title">
@@ -26,217 +31,231 @@ export default function LocationSection() {
           <p className="section-desc">
             Conveniently located near Panpoli Thaika Bus Stop in Tenkasi, surrounded by green countryside and fresh breeze.
           </p>
-        </div>
+        </Reveal>
 
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-          gap: '36px',
-          alignItems: 'stretch',
-        }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+            gap: '28px',
+            alignItems: 'stretch',
+          }}
+        >
           {/* Contact & Location Info Card */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '32px',
-            padding: 'clamp(24px, 5vw, 40px) clamp(18px, 4vw, 32px)',
-            border: '1.5px solid var(--border-light)',
-            boxShadow: 'var(--shadow-sm)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-          }}>
-            <div>
-              {/* Address */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '28px' }}>
-                <div style={{
-                  width: '54px',
-                  height: '54px',
-                  borderRadius: '16px',
-                  backgroundColor: 'var(--primary-blue-soft)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  border: '1.5px solid #7dd3fc',
-                }}>
-                  <MapPin size={28} color="var(--primary-blue)" />
-                </div>
-                <div>
-                  <h3 style={{
-                    fontFamily: 'Fredoka, sans-serif',
-                    fontSize: '1.3rem',
-                    fontWeight: 700,
-                    color: 'var(--primary-blue-dark)',
-                    marginBottom: '4px',
-                  }}>
-                    Venue Address
-                  </h3>
-                  <p style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', lineHeight: 1.5, fontWeight: 600 }}>
-                    Near Panpoli Thaika Bus Stop,<br />
-                    Panpoli, Tenkasi,<br />
-                    Tamil Nadu, India
-                  </p>
-                </div>
-              </div>
-
-              {/* Phone */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '28px' }}>
-                <div style={{
-                  width: '54px',
-                  height: '54px',
-                  borderRadius: '16px',
-                  backgroundColor: 'var(--accent-green-soft)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  border: '1.5px solid #86efac',
-                }}>
-                  <Phone size={28} color="var(--accent-green)" />
-                </div>
-                <div>
-                  <h3 style={{
-                    fontFamily: 'Fredoka, sans-serif',
-                    fontSize: '1.3rem',
-                    fontWeight: 700,
-                    color: 'var(--primary-blue-dark)',
-                    marginBottom: '4px',
-                  }}>
-                    Direct Phone Contact
-                  </h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <a
-                      href="tel:8778038383"
+          <Reveal>
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '28px',
+                padding: 'clamp(24px, 4.5vw, 38px) clamp(20px, 4vw, 32px)',
+                border: '1px solid var(--border-light)',
+                boxShadow: 'var(--shadow-md)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                height: '100%',
+              }}
+            >
+              <div>
+                {/* Address */}
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '26px' }}>
+                  <div
+                    style={{
+                      width: '50px',
+                      height: '50px',
+                      borderRadius: '14px',
+                      backgroundColor: 'var(--resort-teal-soft)',
+                      border: '1px solid rgba(8, 126, 131, 0.16)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <MapPin size={23} color="#087E83" />
+                  </div>
+                  <div>
+                    <h3
                       style={{
-                        fontFamily: 'Fredoka, sans-serif',
-                        fontSize: '1.42rem',
-                        fontWeight: 800,
-                        color: 'var(--accent-green)',
-                        letterSpacing: '0.02em',
-                        textDecoration: 'none',
+                        fontFamily: 'var(--font-heading)',
+                        fontSize: '1.22rem',
+                        fontWeight: 700,
+                        color: 'var(--resort-deep)',
+                        marginBottom: '4px',
                       }}
                     >
-                      8778038383
-                    </a>
-                    <a
-                      href="tel:7598611585"
+                      Venue Address
+                    </h3>
+                    <p style={{ fontSize: '0.98rem', color: 'var(--text-secondary)', lineHeight: 1.6, fontWeight: 500 }}>
+                      Near Panpoli Thaika Bus Stop,<br />
+                      Panpoli, Tenkasi,<br />
+                      Tamil Nadu, India
+                    </p>
+                  </div>
+                </div>
+
+                {/* Phone */}
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '26px' }}>
+                  <div
+                    style={{
+                      width: '50px',
+                      height: '50px',
+                      borderRadius: '14px',
+                      backgroundColor: 'var(--resort-mint-soft)',
+                      border: '1px solid rgba(85, 214, 194, 0.4)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Phone size={23} color="#073B3A" />
+                  </div>
+                  <div>
+                    <h3
                       style={{
-                        fontFamily: 'Fredoka, sans-serif',
-                        fontSize: '1.42rem',
-                        fontWeight: 800,
-                        color: 'var(--accent-green)',
-                        letterSpacing: '0.02em',
-                        textDecoration: 'none',
+                        fontFamily: 'var(--font-heading)',
+                        fontSize: '1.22rem',
+                        fontWeight: 700,
+                        color: 'var(--resort-deep)',
+                        marginBottom: '4px',
                       }}
                     >
-                      7598611585
-                    </a>
+                      Direct Phone Contact
+                    </h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <a
+                        href="tel:8778038383"
+                        style={{
+                          fontSize: '1.3rem',
+                          fontWeight: 800,
+                          color: 'var(--resort-teal)',
+                          letterSpacing: '0.02em',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        8778038383
+                      </a>
+                      <a
+                        href="tel:7598611585"
+                        style={{
+                          fontSize: '1.3rem',
+                          fontWeight: 800,
+                          color: 'var(--resort-teal)',
+                          letterSpacing: '0.02em',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        7598611585
+                      </a>
+                    </div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      Call or WhatsApp our team anytime
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                    Call or WhatsApp our team anytime
+                </div>
+
+                {/* Timings */}
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '32px' }}>
+                  <div
+                    style={{
+                      width: '50px',
+                      height: '50px',
+                      borderRadius: '14px',
+                      backgroundColor: '#FAF3E3',
+                      border: '1px solid rgba(201, 138, 46, 0.25)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Clock size={23} color="#9E6A1C" />
+                  </div>
+                  <div>
+                    <h3
+                      style={{
+                        fontFamily: 'var(--font-heading)',
+                        fontSize: '1.22rem',
+                        fontWeight: 700,
+                        color: 'var(--resort-deep)',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      Full-Day Access Hours
+                    </h3>
+                    <p style={{ fontSize: '0.96rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
+                      09:00 AM – 06:00 PM (Exclusive full-day booking for ₹3,000)
+                    </p>
                   </div>
                 </div>
               </div>
 
-              {/* Timings */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '36px' }}>
-                <div style={{
-                  width: '54px',
-                  height: '54px',
-                  borderRadius: '16px',
-                  backgroundColor: '#fef3c7',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  border: '1.5px solid #fde047',
-                }}>
-                  <Clock size={28} color="#d97706" />
-                </div>
-                <div>
-                  <h3 style={{
-                    fontFamily: 'Fredoka, sans-serif',
-                    fontSize: '1.3rem',
-                    fontWeight: 700,
-                    color: 'var(--primary-blue-dark)',
-                    marginBottom: '4px',
-                  }}>
-                    Full-Day Access Hours
-                  </h3>
-                  <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                    09:00 AM – 06:00 PM (Exclusive full-day booking for ₹3,000)
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Action Buttons with Exact Google Maps Link */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <a
-                href={googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sunny btn-lg"
-                style={{ width: '100%' }}
-              >
-                <Navigation size={22} />
-                <span>📍 GET DIRECTIONS</span>
-              </a>
-
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              {/* Action Buttons */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <a
-                  href="tel:8778038383"
-                  className="btn btn-secondary"
-                  style={{ flex: '1 1 160px', minWidth: '140px' }}
+                  href={googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary btn-lg"
+                  style={{ width: '100%' }}
                 >
-                  <Phone size={18} />
-                  <span>CALL 8778038383</span>
+                  <Navigation size={19} />
+                  <span>📍 GET DIRECTIONS</span>
                 </a>
 
-                <a
-                  href="tel:7598611585"
-                  className="btn btn-secondary"
-                  style={{ flex: '1 1 160px', minWidth: '140px' }}
-                >
-                  <Phone size={18} />
-                  <span>CALL 7598611585</span>
-                </a>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
+                  <a href="tel:8778038383" className="btn btn-outline btn-sm" style={{ padding: '11px 12px' }}>
+                    <Phone size={15} color="var(--resort-teal)" />
+                    <span>CALL 8778038383</span>
+                  </a>
+
+                  <a href="tel:7598611585" className="btn btn-outline btn-sm" style={{ padding: '11px 12px' }}>
+                    <Phone size={15} color="var(--resort-teal)" />
+                    <span>CALL 7598611585</span>
+                  </a>
+                </div>
 
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-whatsapp"
-                  style={{ flex: '1 1 180px', minWidth: '140px' }}
+                  className="btn btn-whatsapp btn-sm"
+                  style={{ width: '100%', padding: '12px 18px' }}
                 >
-                  <MessageCircle size={18} />
+                  <MessageCircle size={17} />
                   <span>WHATSAPP US</span>
                 </a>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Interactive Google Maps Frame */}
-          <div style={{
-            borderRadius: '32px',
-            overflow: 'hidden',
-            border: '1.5px solid var(--border-light)',
-            boxShadow: 'var(--shadow-sm)',
-            position: 'relative',
-            minHeight: '360px',
-            backgroundColor: '#e2e8f0',
-          }}>
-            <iframe
-              title="Thendral Day Out Location Panpoli Tenkasi"
-              src="https://maps.google.com/maps?q=9.0184843,77.261947&z=15&output=embed"
-              width="100%"
-              height="100%"
-              style={{ border: 0, minHeight: '360px', width: '100%', display: 'block' }}
-              allowFullScreen={false}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
+          <Reveal delay={0.1}>
+            <div
+              style={{
+                borderRadius: '28px',
+                overflow: 'hidden',
+                border: '1px solid var(--border-light)',
+                boxShadow: 'var(--shadow-md)',
+                position: 'relative',
+                minHeight: '420px',
+                height: '100%',
+                backgroundColor: '#E8E3D5',
+              }}
+            >
+              <iframe
+                title="Thendral Day Out Location Panpoli Tenkasi"
+                src="https://maps.google.com/maps?q=9.0184843,77.261947&z=15&output=embed"
+                width="100%"
+                height="100%"
+                style={{ border: 0, minHeight: '420px', width: '100%', display: 'block' }}
+                allowFullScreen={false}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -36,9 +36,10 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 14px',
   borderRadius: '8px',
-  border: '1px solid var(--border-light)',
+  border: '1.5px solid rgba(7, 59, 58, 0.16)',
   fontSize: '0.9rem',
   backgroundColor: '#ffffff',
+  color: '#102B2A',
 };
 
 const labelStyle: React.CSSProperties = {
@@ -179,8 +180,8 @@ export default function AdminPaymentFields({
         gap: '8px',
         padding: '10px 12px',
         borderRadius: '10px',
-        backgroundColor: balanceDue === 0 ? '#ecfdf5' : '#fffbeb',
-        border: `1px solid ${balanceDue === 0 ? '#a7f3d0' : '#fde68a'}`,
+        backgroundColor: balanceDue === 0 ? '#E7F7F2' : '#FDF4E4',
+        border: `1px solid ${balanceDue === 0 ? 'rgba(13,122,95,0.28)' : 'rgba(181,115,27,0.3)'}`,
         marginBottom: '14px',
         fontSize: '0.8rem',
       }}>
@@ -221,8 +222,8 @@ export default function AdminPaymentFields({
               style={{
                 padding: '3px 8px',
                 borderRadius: '6px',
-                backgroundColor: '#e0f2fe',
-                color: '#0369a1',
+                backgroundColor: '#E8F5F5',
+                color: '#087E83',
                 fontWeight: 700,
                 fontSize: '0.74rem',
               }}
