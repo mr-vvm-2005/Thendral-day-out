@@ -8,6 +8,7 @@ import QuickPriceCheck from '@/components/QuickPriceCheck';
 import TrustStrip from '@/components/TrustStrip';
 import About from '@/components/About';
 import Facilities from '@/components/Facilities';
+import InstagramShowcase from '@/components/InstagramShowcase';
 import PrivateExperience from '@/components/PrivateExperience';
 import Celebrations from '@/components/Celebrations';
 import Gallery from '@/components/Gallery';
@@ -74,6 +75,9 @@ export default function HomePage() {
 
         {/* 6. Facilities (8 Amenities) */}
         <Facilities />
+
+        {/* 6b. Instagram Reel Showcase & Official Profile CTA */}
+        <InstagramShowcase />
 
         {/* 7. Private Full-Day Experience */}
         <PrivateExperience onCheckDate={scrollToAvailability} />
