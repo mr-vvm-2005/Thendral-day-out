@@ -210,19 +210,26 @@ export default function Footer() {
         >
           <div>© 2026 Thendral Day Out. All rights reserved.</div>
           <div>
-            Website designed by{' '}
             <a
-              href="https://site-studio-in.netlify.app/"
+              href="https://mr-vvm-2005.github.io/New-portfolio/"
               target="_blank"
               rel="noopener noreferrer"
               style={{
-                color: '#55D6C2',
-                fontWeight: 700,
-                textDecoration: 'underline',
-                textUnderlineOffset: '3px',
+                color: 'inherit',
+                textDecoration: 'none',
               }}
             >
-              MR.VVM
+              Website designed by{' '}
+              <span
+                style={{
+                  color: '#55D6C2',
+                  fontWeight: 700,
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '3px',
+                }}
+              >
+                MR.VVM
+              </span>
             </a>
           </div>
         </div>
